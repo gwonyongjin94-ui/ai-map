@@ -17,6 +17,9 @@
     epoch: { label: 'Epoch 측정', tip: 'Epoch AI가 모든 모델을 같은 방식으로 직접 시험한 점수예요.' },
     ext: { label: '외부 집계', tip: '시험을 만든 곳의 리더보드 점수를 Epoch AI가 모은 값이에요.' },
   };
+  const LAG_MS = 60 * DAY; // a test with no model from the last two months has fallen behind
+  // Models people can't simply use; said next to their scores.
+  const ACCESS = { 'Limited access': '일부 기관만 사용', Unreleased: '미출시' };
   const SETTINGS = { max: '최대', xhigh: '매우 높음', high: '높음', medium: '중간', low: '낮음', minimal: '최소' };
 
   const state = {
@@ -33,6 +36,7 @@
   let A = null; // window.AIMap
   let els = null;
   let models = null;
+  const lagging = new Map(); // test id → release date of its newest model, for tests that fell behind
   let points = []; // drawn dots with positions, for hover
   let hot = null;
   let resizeFrame = 0;
@@ -70,6 +74,11 @@
         t: m.date ? toTime(m.date) : null,
       };
     });
+    const asOf = toTime(window.AI_BENCH_AS_OF);
+    for (const mt of METRICS) {
+      const newest = models.filter((m) => m.s[mt.id] && m.date).reduce((a, m) => (m.date > a ? m.date : a), '');
+      if (newest && asOf - toTime(newest) > LAG_MS) lagging.set(mt.id, newest);
+    }
   }
 
   const metric = () => METRIC.get(state.metric);
@@ -217,6 +226,7 @@
     const out = [];
     const [top, second] = rank;
     const who = (m) => `${m.name}(${said(mt, m.s[id].v)})`;
+    if (lagging.has(id)) out.push(`이 시험은 ${fmtMonth(lagging.get(id))}에 나온 모델까지만 점수가 있어요. 그 뒤에 나온 모델은 순위에 없어요.`);
     if (top && second) {
       const a = top.s[id];
       const b = second.s[id];
@@ -225,6 +235,9 @@
       else out.push(`1위 ${who(top)}의 점수는 오차를 감안해도 2위 ${who(second)}보다 높아요.`);
     } else if (top) {
       out.push(`조건에 맞는 모델은 ${who(top)} 하나예요.`);
+    }
+    if (mt.ceiling && top && top.s[id].v > mt.ceiling) {
+      out.push(`${Math.round(mt.ceiling * 100)}%를 넘는 점수는 조심해서 보세요. Epoch은 잘 아는 모델도 ${Math.round(mt.ceiling * 100)}% 근처가 한계라고 추정하고, 문제와 정답이 공개돼 있어 학습 때 봤을 수도 있어요.`);
     }
     if (!state.openOnly) {
       const sorted = [...all].sort((x, y) => y.s[id].v - x.s[id].v);
@@ -285,7 +298,7 @@
         ${logoHTML(m)}
         <div class="bn-name">
           <strong>${esc(m.name)}${fav}</strong>
-          <span class="bn-meta">${esc(m.maker)}${m.date ? ` · ${fmtMonth(m.date)}` : ''}${m.open ? ' · 오픈 웨이트' : ''}${setting ? ` · ${esc(setting)}` : ''}</span>
+          <span class="bn-meta">${esc(m.maker)}${m.date ? ` · ${fmtMonth(m.date)}` : ''}${m.open ? ' · 오픈 웨이트' : ''}${ACCESS[m.access] ? ` · ${ACCESS[m.access]}` : ''}${setting ? ` · ${esc(setting)}` : ''}</span>
         </div>
         <div class="bn-track" aria-hidden="true">${refs}${range}<span class="bn-dot" style="left:${x(s.v)}%"></span></div>
         ${valueHTML(mt, s)}
@@ -481,7 +494,7 @@
       row.append(name, value);
       tip.append(title, row);
       const lines = [
-        `${m.maker} · ${fmtLong(m.date)}${m.open ? ' · 오픈 웨이트' : ''}`,
+        `${m.maker} · ${fmtLong(m.date)}${m.open ? ' · 오픈 웨이트' : ''}${ACCESS[m.access] ? ` · ${ACCESS[m.access]}` : ''}`,
         s.lo != null ? `${intervalName(mt)} ${fmtValue(mt, s.lo)}~${fmtValue(mt, s.hi)}` : '',
         settingText(s),
       ];
@@ -590,6 +603,9 @@
       mt.basis === 'est' ? `<span class="bn-basis bn-basis--est" title="${esc(BASIS.est.tip)}">${esc(BASIS.est.label)}</span>` : '',
       r.close ? `<span class="cs-tag" title="오차 범위가 겹쳐서 순위 차이가 확실하지 않아요.">${r.rank === 1 ? '2위' : '1위'}와 오차 겹침</span>` : '',
       s.lo == null ? '<span class="cs-tag" title="오차 범위가 공개되지 않아 작은 차이는 우연일 수 있어요.">오차 미공개</span>' : '',
+      lagging.has(mt.id) ? `<span class="cs-tag" title="그 뒤에 나온 모델은 이 시험 점수가 없어요.">${esc(fmtMonth(lagging.get(mt.id)))} 모델까지</span>` : '',
+      mt.ceiling && s.v > mt.ceiling ? `<span class="cs-tag" title="Epoch이 추정한 현실적인 한계(${Math.round(mt.ceiling * 100)}% 근처)보다 높아요. 문제가 공개돼 있어 학습 때 봤을 수도 있어요.">${Math.round(mt.ceiling * 100)}% 넘어 주의</span>` : '',
+      ACCESS[m.access] ? `<span class="cs-tag">${esc(ACCESS[m.access])}</span>` : '',
       r.old ? '<span class="cs-tag" title="점수가 있는 모델이 오래돼 지금 실력과 다를 수 있어요.">1년 넘은 모델</span>' : '',
     ].join('');
     return `
@@ -609,10 +625,13 @@
     return taken.reduce((a, b) => (b.count > a.count ? b : a));
   }
 
-  // Language models the map knows about that came out after the scores were collected.
-  function newerModels(companyId) {
-    const asOf = window.AI_BENCH_AS_OF;
-    return A.modelsOf(companyId).filter((m) => m.kind === 'text' && (m.date.length > 7 ? m.date > asOf : m.date > asOf.slice(0, 7)));
+  // Language models on the timeline that came out after this company's newest scored model.
+  function unscoredModels(companyId) {
+    const mine = models.filter((m) => m.c && m.c.id === companyId);
+    const key = (name) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const names = new Set(mine.map((m) => key(m.name)));
+    const newest = mine.reduce((a, m) => ((m.date || '') > a ? m.date : a), '');
+    return A.modelsOf(companyId).filter((m) => m.kind === 'text' && m.date > newest.slice(0, m.date.length) && !names.has(key(m.name)));
   }
 
   // Overview tab: the first test with a recent model (the overall index if there is one).
@@ -632,11 +651,11 @@
     const rows = companyScores(companyId);
     if (!rows.length) return '';
     const esc = A.esc;
-    const newer = newerModels(companyId);
+    const unscored = unscoredModels(companyId);
     const notes = [];
     const asOf = toTime(window.AI_BENCH_AS_OF);
     if (models.every((m) => !m.c || m.c.id !== companyId || (m.t && asOf - m.t > OLD_MS))) notes.push('점수가 있는 모델이 모두 1년 넘은 것이라 지금 실력과는 다를 수 있어요.');
-    if (newer.length) notes.push(`자료를 모은 뒤에 나온 모델은 아직 점수가 없어요: ${newer.slice(0, 3).map((m) => m.name).join(', ')}${newer.length > 3 ? ` 외 ${newer.length - 3}개` : ''}`);
+    if (unscored.length) notes.push(`더 최근에 나왔지만 아직 점수가 없는 모델: ${unscored.slice(0, 3).map((m) => m.name).join(', ')}${unscored.length > 3 ? ` 외 ${unscored.length - 3}개` : ''}`);
     const basisLines = Object.entries(BASIS)
       .map(([key, b]) => ({ b, tests: rows.filter((r) => r.mt.basis === key).map((r) => r.mt.nameKo) }))
       .filter((l) => l.tests.length)

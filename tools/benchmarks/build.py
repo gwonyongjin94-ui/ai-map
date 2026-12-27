@@ -82,14 +82,15 @@ METRICS = [
      'name': 'FrontierMath (1~3단계)', 'nameKo': '연구 수준 수학', 'chip': '수학', 'kind': 'pct', 'basis': 'epoch',
      'what': '수학자들이 새로 만들고 공개하지 않은 어려운 문제 295개예요. 정수론·해석학·대수기하 같은 분야이고, 답을 파이썬 함수로 내야 해서 찍어 맞히기 어려워요.',
      'read': 'Epoch이 직접 시험한 점수예요. 문제 오류를 고친 2026년 6월 2판 기준이에요. 가는 선은 95% 오차 범위예요.',
-     'caveat': 'OpenAI가 이 시험의 개발 자금을 댔고 문제 일부를 독점적으로 볼 수 있어요(Epoch 공개). OpenAI 모델의 점수를 볼 때 참고하세요.',
-     'sources': [{'title': 'FrontierMath (Epoch AI)', 'url': 'https://epoch.ai/benchmarks/frontiermath'}]},
+     'caveat': 'OpenAI가 이 시험의 개발 자금을 댔고 문제 일부를 독점적으로 볼 수 있어요(Epoch 공개). OpenAI 모델의 점수를 볼 때 참고하세요. Epoch 자료는 이 시험의 사실상 최고점을 95%로 둬서, 그 근처에 몰린 최신 모델끼리는 차이를 가리기 어려워요.',
+     'sources': [{'title': 'FrontierMath 1~3단계 (Epoch AI)', 'url': 'https://epoch.ai/benchmarks/frontiermath-tiers-1-3-v2'}]},
     {'id': 'frontiercode', 'file': 'frontiercode_external.csv', 'col': 'Main score', 'setting': 'Reasoning effort', 'tool': 'Harness',
-     'name': 'FrontierCode', 'nameKo': '실전 코딩', 'chip': '코딩', 'kind': 'pct', 'basis': 'ext',
+     'name': 'FrontierCode 1.1', 'nameKo': '실전 코딩', 'chip': '코딩', 'kind': 'pct', 'basis': 'ext',
      'what': '오픈소스 저장소 관리자가 직접 낸 실제 개발 과제를 풀게 하고, "관리자가 이 코드를 실제로 받아 줄까?"를 기준으로 정확성·테스트·범위·코드 스타일까지 채점해요.',
      'read': 'AI 코딩 회사 Cognition(데빈 개발사)의 리더보드 점수를 Epoch이 모은 값이에요. 다섯 번 풀어 낸 평균이에요.',
-     'caveat': '모델마다 쓰는 코딩 도구(하네스)가 달라서 모델 실력만 따로 잰 값은 아니에요. 시험을 만든 Cognition의 자체 모델도 들어 있어요.',
-     'sources': [{'title': 'FrontierCode (Cognition)', 'url': 'https://cognition.com/frontiercode'}]},
+     'caveat': '예전 판(1.1) 점수예요. Cognition은 2026년 10월 27일 문제를 새로 짠 2.0판으로 순위표를 바꿨는데, 판이 다르면 점수를 나란히 비교할 수 없어요. Epoch이 2.0판 점수를 공개하기 전까지 최신 순위는 아래 Cognition 순위표에서 확인하세요. 모델마다 쓰는 코딩 도구(하네스)가 달라서 모델 실력만 따로 잰 값은 아니고, 시험을 만든 Cognition의 자체 모델도 들어 있어요.',
+     'sources': [{'title': 'FrontierCode 1.1 (Epoch AI)', 'url': 'https://epoch.ai/benchmarks/frontiercode'},
+                 {'title': 'FrontierCode 2.0 순위표 (Cognition)', 'url': 'https://cognition.com/frontiercode'}]},
     {'id': 'arc2', 'file': 'arc_agi_2_external.csv', 'col': 'Score',
      'name': 'ARC-AGI-2', 'nameKo': '처음 보는 퍼즐', 'chip': '퍼즐', 'kind': 'pct', 'basis': 'ext',
      'human': {'value': 0.60, 'label': '사람 평균'},
@@ -106,10 +107,14 @@ METRICS = [
      'sources': [{'title': "Humanity's Last Exam (Epoch AI)", 'url': 'https://epoch.ai/benchmarks/hle'}]},
     {'id': 'simpleqa', 'file': 'simpleqa_verified.csv', 'col': 'Best score (across scorers)', 'se': 'stderr',
      'name': 'SimpleQA Verified', 'nameKo': '사실 지식', 'chip': '사실', 'kind': 'pct', 'basis': 'epoch',
+     # Epoch's review: ambiguous answers cap "the score of a well-informed model near 90%", and the
+     # questions have been public since 2024. Scores above it are flagged on screen.
+     'ceiling': 0.9,
      'what': '정치·과학·예술·스포츠 등에서 정답이 하나뿐인 짧은 사실 질문 1,000개예요. Google이 OpenAI의 SimpleQA를 다듬어 만들었어요.',
      'read': 'Epoch이 직접 시험해 맞힌 비율이에요. 2026년 8월부터는 모르면 찍어 보라는 안내를 붙여 시험해요. 가는 선은 95% 오차 범위예요.',
-     'caveat': '원래는 틀린 답과 "모르겠다"를 구분하는 시험인데, 이 점수는 맞힌 비율만 봐요(Google은 다른 방식으로 집계해요).',
-     'sources': [{'title': 'SimpleQA Verified (Epoch AI)', 'url': 'https://epoch.ai/benchmarks/simpleqa-verified'}]},
+     'caveat': '원래는 틀린 답과 "모르겠다"를 구분하는 시험인데, 이 점수는 맞힌 비율만 봐요(Google은 다른 방식으로 집계해요). 질문과 정답이 2024년부터 공개돼 있어 모델이 학습 때 봤을 수도 있어요. Epoch은 정답 기준이 모호한 문제가 있어 잘 아는 모델도 90% 근처가 한계라고 추정하니, 그보다 높은 점수는 조심해서 보세요.',
+     'sources': [{'title': 'SimpleQA Verified (Epoch AI)', 'url': 'https://epoch.ai/benchmarks/simple-qa-verified'},
+                 {'title': '시험 검토 보고서 (Epoch AI)', 'url': 'https://epoch.ai/benchmarks/simple-qa-verified/review'}]},
 ]
 
 # Epoch leaves the maker blank for a few models (their ECI rows then also say "API access" by
