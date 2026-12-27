@@ -620,8 +620,10 @@
       panel.hidden = panel.dataset.panel !== tab;
     }
     const scroll = els.detail.querySelector('.detail__scroll');
-    const tabs = els.detail.querySelector('.tabs');
-    scroll.scrollTop = Math.min(scroll.scrollTop, tabs.offsetTop);
+    // Start the new tab from its top. The tab bar is sticky, so its own offset moves with the
+    // scroll; where the header ends doesn't.
+    const head = els.detail.querySelector('.detail__head');
+    scroll.scrollTop = Math.min(scroll.scrollTop, head.offsetTop + head.offsetHeight);
   }
 
   function renderDetail(c) {
@@ -683,6 +685,7 @@
             </ul>
           </section>
 
+          ${window.AIMapBench.teaserHTML(c.id)}
           ${window.AIMapDatacenters.sectionHTML(c.id)}
           ${window.AIMapPower.companySectionHTML(c.id)}
 
@@ -790,9 +793,11 @@
 
   function modelsPanelHTML(c) {
     const list = modelsOf(c.id);
+    const scores = window.AIMapBench.sectionHTML(c.id);
     const foot = `<p class="detail__foot">모델 정리 기준 ${esc(window.AI_MODELS_AS_OF || '')} · 2022년 11월 ChatGPT 이후의 주요 모델만 담았어요.</p>`;
     if (!list.length) {
       return `
+        ${scores}
         <p class="news-empty">타임라인에 정리된 이 기업의 모델이 아직 없어요. 반도체·인프라 기업처럼 자체 AI 모델을 내지 않는 곳도 있어요.</p>
         <div class="rel-actions"><button type="button" class="link-btn" data-action="models-all">모델 타임라인 보기 →</button></div>
         ${foot}`;
@@ -807,11 +812,12 @@
       </li>`;
     const more = list.length > DETAIL_MODELS_MAX ? `<p class="dm-more">이전 모델 ${list.length - DETAIL_MODELS_MAX}개는 타임라인에서 볼 수 있어요.</p>` : '';
     return `
-      <div class="rel-actions"><button type="button" class="link-btn" data-action="models-company">타임라인에서 보기 →</button></div>
+      ${scores}
       <section class="section">
         <h3 class="section__title">최근 낸 모델 · ${list.length}</h3>
         <ol class="dm-list">${list.slice(0, DETAIL_MODELS_MAX).map(item).join('')}</ol>
         ${more}
+        <div class="rel-actions"><button type="button" class="link-btn" data-action="models-company">타임라인에서 보기 →</button></div>
       </section>
       ${foot}`;
   }
@@ -1286,6 +1292,17 @@
     setView('models');
   }
 
+  // A test's ranking with this company marked, or (no test) this company's models only.
+  function openBench(id, metric) {
+    if (state.query) {
+      // A leftover search would thin out the ranking and change everyone's place.
+      els.search.value = '';
+      els.search.dispatchEvent(new Event('input'));
+    }
+    window.AIMapBench.focusCompany(id, metric);
+    setView('bench');
+  }
+
   // One floating tooltip shared by the board's charts. `fill` builds its content with DOM
   // nodes (textContent), never HTML strings.
   const tooltipEl = document.getElementById('vizTooltip');
@@ -1400,7 +1417,7 @@
   });
 
   els.detail.addEventListener('click', (e) => {
-    const target = e.target.closest('[data-action], [data-tab], [data-news-lang], [data-story], [data-company], [data-dc], [data-plant], [data-power-co]');
+    const target = e.target.closest('[data-action], [data-tab], [data-news-lang], [data-story], [data-company], [data-dc], [data-plant], [data-power-co], [data-bench]');
     if (!target) return;
     if (target.dataset.action === 'close') {
       closeDetail();
@@ -1424,6 +1441,10 @@
       openModelTimeline(state.selectedId);
     } else if (target.dataset.action === 'models-all') {
       openModelTimeline(null);
+    } else if (target.dataset.bench) {
+      openBench(state.selectedId, target.dataset.bench);
+    } else if (target.dataset.action === 'bench-company') {
+      openBench(state.selectedId);
     } else if (target.dataset.action === 'retry-news') {
       loadNews(state.selectedId, state.newsLang, { force: true });
     } else if (target.dataset.tab) {

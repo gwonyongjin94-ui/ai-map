@@ -11,6 +11,7 @@
   const PAD = { l: 46, r: 18, t: 16, b: 30 };
   const HIT_RADIUS = 10;
   const DAY = 86400000;
+  const OLD_MS = 365 * DAY; // a score this much older than the data says little about the company today
   const BASIS = {
     est: { label: '추정', tip: '여러 시험 결과를 통계 모형으로 묶어 낸 값이에요. 흐리게 표시해요.' },
     epoch: { label: 'Epoch 측정', tip: 'Epoch AI가 모든 모델을 같은 방식으로 직접 시험한 점수예요.' },
@@ -26,6 +27,7 @@
     company: '',
     query: '',
     showAll: false,
+    marked: '', // company whose row stands out, when opened from its detail panel
   };
 
   let A = null; // window.AIMap
@@ -34,6 +36,7 @@
   let points = []; // drawn dots with positions, for hover
   let hot = null;
   let resizeFrame = 0;
+  let scrollTo = ''; // where the next show() scrolls: 'top' or 'marked'
 
   // ───────── Data ─────────
   function toTime(date) {
@@ -53,7 +56,10 @@
     return d ? `${y}년 ${Number(m)}월 ${Number(d)}일` : fmtMonth(date);
   }
 
+  // Scores alone are enough for the company detail panel; the page itself is built on first visit.
   function load() {
+    if (models) return;
+    A = window.AIMap;
     models = (window.AI_BENCH_MODELS || []).map((m) => {
       const c = m.company && A.byId.has(m.company) ? A.byId.get(m.company) : null;
       return {
@@ -86,12 +92,17 @@
     );
   }
 
-  function ranking(list) {
-    const id = state.metric;
-    const sorted = [...list].sort((a, b) => b.s[id].v - a.s[id].v || (b.t || 0) - (a.t || 0));
-    if (!state.bestPerCo) return sorted;
+  const byScore = (list, id) => [...list].sort((a, b) => b.s[id].v - a.s[id].v || (b.t || 0) - (a.t || 0));
+
+  function onePerGroup(sorted) {
     const seen = new Set();
     return sorted.filter((m) => !seen.has(m.group) && seen.add(m.group));
+  }
+
+  // With one company picked, every model of it is ranked.
+  function ranking(list) {
+    const sorted = byScore(list, state.metric);
+    return state.bestPerCo && !state.company ? onePerGroup(sorted) : sorted;
   }
 
   // ───────── Formatting ─────────
@@ -269,7 +280,7 @@
     const setting = settingText(s);
     const fav = m.c && A.favorites.has(m.c.id) ? '<span class="fav-mark" title="관심 기업">★</span>' : '';
     return `
-      <li class="bn-row${m.open ? ' is-open' : ''}">
+      <li class="bn-row${m.open ? ' is-open' : ''}${m.c && m.c.id === state.marked ? ' is-marked' : ''}">
         <span class="bn-rank">${i + 1}</span>
         ${logoHTML(m)}
         <div class="bn-name">
@@ -494,7 +505,7 @@
 
   function syncControls() {
     for (const b of els.metrics.querySelectorAll('[data-metric]')) b.setAttribute('aria-pressed', String(b.dataset.metric === state.metric));
-    els.bestPerCo.checked = state.bestPerCo;
+    els.bestPerCo.checked = state.bestPerCo && !state.company;
     els.bestPerCo.disabled = Boolean(state.company);
     els.openOnly.checked = state.openOnly;
     els.favOnly.checked = state.favOnly;
@@ -550,13 +561,112 @@
     });
   }
 
+  // ───────── Company detail panel (used by app.js) ─────────
+  // A company's best model on each test, and where it stands among every maker's best model —
+  // the same order as the ranking's default view.
+  function companyScores(companyId) {
+    load();
+    const asOf = toTime(window.AI_BENCH_AS_OF);
+    return METRICS.map((mt) => {
+      const best = onePerGroup(byScore(models.filter((m) => m.s[mt.id]), mt.id));
+      const i = best.findIndex((m) => m.c && m.c.id === companyId);
+      if (i < 0) return null;
+      const m = best[i];
+      const s = m.s[mt.id];
+      const rival = best[i ? 0 : 1] ? best[i ? 0 : 1].s[mt.id] : null; // 1st place, or 2nd when this is 1st
+      const close = Boolean(rival) && s.lo != null && rival.lo != null && s.lo <= rival.hi && rival.lo <= s.hi;
+      return { mt, m, s, best, rank: i + 1, close, old: Boolean(m.t) && asOf - m.t > OLD_MS };
+    }).filter(Boolean);
+  }
+
+  // One test: the score, the place, and a strip with every maker's best model as a dot.
+  function scoreRowHTML(r, attrs, more = '') {
+    const esc = A.esc;
+    const { mt, m, s, best } = r;
+    const sc = scale(mt, best);
+    const x = (v) => (((v - sc.min) / (sc.max - sc.min)) * 100).toFixed(1);
+    const dots = best.filter((o) => o !== m).map((o) => `<i style="left:${x(o.s[mt.id].v)}%"></i>`).join('');
+    const tags = [
+      mt.basis === 'est' ? `<span class="bn-basis bn-basis--est" title="${esc(BASIS.est.tip)}">${esc(BASIS.est.label)}</span>` : '',
+      r.close ? `<span class="cs-tag" title="오차 범위가 겹쳐서 순위 차이가 확실하지 않아요.">${r.rank === 1 ? '2위' : '1위'}와 오차 겹침</span>` : '',
+      s.lo == null ? '<span class="cs-tag" title="오차 범위가 공개되지 않아 작은 차이는 우연일 수 있어요.">오차 미공개</span>' : '',
+      r.old ? '<span class="cs-tag" title="점수가 있는 모델이 오래돼 지금 실력과 다를 수 있어요.">1년 넘은 모델</span>' : '',
+    ].join('');
+    return `
+      <button type="button" class="cs-row${r.old ? ' is-old' : ''}" ${attrs}>
+        <span class="cs-row__name">${esc(mt.nameKo)}${tags}</span>
+        ${valueHTML(mt, s)}
+        <span class="cs-row__model">${esc(m.name)}${m.date ? ` · ${fmtMonth(m.date)}` : ''}</span>
+        <span class="cs-row__rank">${best.length}곳 중 ${r.rank}위</span>
+        <span class="cs-strip" aria-hidden="true">${dots}<b style="left:${x(s.v)}%"></b></span>${more ? `
+        <span class="cs-row__more">${esc(more)}</span>` : ''}
+      </button>`;
+  }
+
+  // The test the most models of this company have taken: where comparing them says the most.
+  function mostTaken(companyId) {
+    const taken = METRICS.map((mt) => ({ id: mt.id, count: models.filter((m) => m.c && m.c.id === companyId && m.s[mt.id]).length }));
+    return taken.reduce((a, b) => (b.count > a.count ? b : a));
+  }
+
+  // Language models the map knows about that came out after the scores were collected.
+  function newerModels(companyId) {
+    const asOf = window.AI_BENCH_AS_OF;
+    return A.modelsOf(companyId).filter((m) => m.kind === 'text' && (m.date.length > 7 ? m.date > asOf : m.date > asOf.slice(0, 7)));
+  }
+
+  // Overview tab: the first test with a recent model (the overall index if there is one).
+  function teaserHTML(companyId) {
+    const rows = companyScores(companyId);
+    const r = rows.find((x) => !x.old);
+    if (!r) return '';
+    return `
+      <section class="section">
+        <h3 class="section__title">AI 성능 · ${A.esc(fmtLong(window.AI_BENCH_AS_OF))} 자료</h3>
+        ${scoreRowHTML(r, 'data-tab="models"', `점 하나가 회사 하나의 최고 모델 · ${rows.length > 1 ? `시험 ${rows.length}개 모두 보기` : '자세히 보기'} →`)}
+      </section>`;
+  }
+
+  // Models tab: every test this company has a score on.
+  function sectionHTML(companyId) {
+    const rows = companyScores(companyId);
+    if (!rows.length) return '';
+    const esc = A.esc;
+    const newer = newerModels(companyId);
+    const notes = [];
+    const asOf = toTime(window.AI_BENCH_AS_OF);
+    if (models.every((m) => !m.c || m.c.id !== companyId || (m.t && asOf - m.t > OLD_MS))) notes.push('점수가 있는 모델이 모두 1년 넘은 것이라 지금 실력과는 다를 수 있어요.');
+    if (newer.length) notes.push(`자료를 모은 뒤에 나온 모델은 아직 점수가 없어요: ${newer.slice(0, 3).map((m) => m.name).join(', ')}${newer.length > 3 ? ` 외 ${newer.length - 3}개` : ''}`);
+    const basisLines = Object.entries(BASIS)
+      .map(([key, b]) => ({ b, tests: rows.filter((r) => r.mt.basis === key).map((r) => r.mt.nameKo) }))
+      .filter((l) => l.tests.length)
+      .map((l) => `<li><strong>${esc(l.b.label)}</strong> (${esc(l.tests.join(', '))}): ${esc(l.b.tip)}</li>`)
+      .join('');
+    const closeLine = rows.some((r) => r.close) ? '<li><strong>오차 겹침</strong>: 두 모델의 오차 범위가 겹쳐서 누가 낫다고 말하기 어렵다는 뜻이에요.</li>' : '';
+    const noRangeLine = rows.some((r) => r.s.lo == null) ? '<li><strong>오차 미공개</strong>: 오차 범위가 공개되지 않아 작은 차이는 우연일 수 있어요.</li>' : '';
+    const sources = rows.flatMap((r) => r.mt.sources).map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)} ↗</a>`).join(' · ');
+    return `
+      <section class="section">
+        <h3 class="section__title">성능 점수 · 시험 ${rows.length}개</h3>
+        <p class="cs-desc">회사마다 가장 잘한 모델을 하나씩 뽑아 비교한 순위예요. ${esc(fmtLong(window.AI_BENCH_AS_OF))} 자료 기준이고, 누르면 전체 순위가 열려요.</p>
+        ${notes.map((n) => `<p class="cs-note">${esc(n)}</p>`).join('')}
+        <div class="cs-legend" aria-hidden="true"><span><b></b>이 회사</span><span><i></i>다른 회사의 최고 모델</span><span>오른쪽일수록 높은 점수</span></div>
+        <div class="cs-list">${rows.map((r) => scoreRowHTML(r, `data-bench="${esc(r.mt.id)}"`)).join('')}</div>
+        <details class="bn-more">
+          <summary>점수는 어디서 왔나요?</summary>
+          <ul class="cs-basis">${basisLines}${closeLine}${noRangeLine}</ul>
+          <p class="bn-sources">출처: Epoch AI (CC BY 4.0) · ${sources}</p>
+        </details>
+        ${mostTaken(companyId).count > 1 ? '<button type="button" class="link-btn cs-all" data-action="bench-company">이 기업 모델끼리 비교 →</button>' : ''}
+      </section>`;
+  }
+
   function ensure() {
     if (els) return;
-    A = window.AIMap;
+    load();
     els = { root: document.getElementById('bench') };
     const saved = A.storageGet('aimap-bench-metric');
     if (saved && METRIC.has(saved)) state.metric = saved;
-    load();
     renderShell();
     bind();
   }
@@ -568,14 +678,35 @@
       els.root.hidden = false;
       syncControls();
       render();
+      const row = scrollTo === 'marked' && els.rank.querySelector('.is-marked');
+      if (row) row.scrollIntoView({ block: 'center' });
+      else if (scrollTo) els.root.scrollTop = 0;
+      scrollTo = '';
     },
     hide() {
+      state.marked = '';
       if (els) els.root.hidden = true;
       if (A) A.hideTooltip();
     },
     setQuery(q) {
       state.query = q;
       if (els && !els.root.hidden) render();
+    },
+    teaserHTML,
+    sectionHTML,
+    // From a company's detail panel, before the page is shown. With a test: its ranking, one model
+    // per company, this company's row marked. Without: this company's models only.
+    focusCompany(id, metricId) {
+      ensure();
+      state.metric = metricId || mostTaken(id).id;
+      const mine = companyScores(id).find((r) => r.mt.id === state.metric);
+      state.bestPerCo = true;
+      state.openOnly = false;
+      state.favOnly = false;
+      state.company = metricId ? '' : id;
+      state.marked = metricId ? id : '';
+      state.showAll = Boolean(metricId && mine && mine.rank > TOP_N);
+      scrollTo = metricId ? 'marked' : 'top';
     },
   };
 })();
