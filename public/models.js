@@ -194,16 +194,18 @@
       labels.push(`<rect class="ml-band" x="0" y="${AXIS_H + i * ROW_H}" width="${LABEL_W + 6}" height="${ROW_H}" rx="6"/>`);
       parts.push(`<rect class="ml-band" x="-6" y="${AXIS_H + i * ROW_H}" width="${W + 6}" height="${ROW_H}" rx="6"/>`);
     });
+    const nowX = x(Date.now()).toFixed(1);
     for (let y = 2023; Date.UTC(y, 0, 1) < end; y++) {
       for (let q = 0; q < 4; q++) {
         const t = Date.UTC(y, q * 3, 1);
         if (t >= end) break;
         const cx = x(t).toFixed(1);
         parts.push(`<line class="${q ? 'ml-q-line' : 'ml-year-line'}" x1="${cx}" x2="${cx}" y1="${q ? AXIS_H : 6}" y2="${H - 4}"/>`);
-        if (!q) parts.push(`<text class="ml-axis-label" x="${(+cx + 5).toFixed(1)}" y="16">${y}</text>`);
+        // Around New Year the year's label would sit under "오늘"; its line is enough then.
+        const underToday = +cx + 34 > nowX - 14 && +cx < +nowX + 10;
+        if (!q && !underToday) parts.push(`<text class="ml-axis-label" x="${(+cx + 5).toFixed(1)}" y="16">${y}</text>`);
       }
     }
-    const nowX = x(Date.now()).toFixed(1);
     parts.push(`<line class="ml-today" x1="${nowX}" x2="${nowX}" y1="${AXIS_H - 4}" y2="${H - 4}"/>`);
     parts.push(`<text class="ml-today-label" x="${nowX}" y="${AXIS_H - 8}" text-anchor="middle">오늘</text>`);
 

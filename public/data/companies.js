@@ -62,11 +62,8 @@ window.AI_COMPANIES = [
       { name: 'Claude Code', desc: '에이전트형 코딩 도구' },
       { name: 'Claude API', desc: '개발자·기업용 모델 플랫폼' },
     ],
-    listings: [],
-    private: {
-      investors: ['Amazon', 'Google'],
-      status: '2026년 6월 상장 서류 비공개 제출 · 10월 나스닥 상장 추진 보도',
-    },
+    listings: [{ exchange: 'NASDAQ', ticker: 'ANT', symbol: 'ANT' }],
+    note: '2026년 11월 19일 나스닥 상장 · 공모가 83달러, 약 810억 달러를 모은 역대 최대 IPO',
   },
   {
     id: 'google-deepmind',
@@ -116,7 +113,7 @@ window.AI_COMPANIES = [
       { name: 'X', desc: '소셜 플랫폼 · 학습 데이터·배포 채널' },
     ],
     listings: [{ exchange: 'NASDAQ', ticker: 'SPCX', symbol: 'SPCX' }],
-    note: '2026년 6월 12일 나스닥 상장 · 사상 최대 규모 IPO',
+    note: '2026년 6월 12일 나스닥 상장 · 당시 사상 최대 규모 IPO',
   },
   {
     id: 'mistral',
@@ -1147,7 +1144,7 @@ window.AI_COMPANIES = [
       { name: 'LeRobot · Reachy Mini', desc: '오픈소스 로보틱스' },
     ],
     listings: [],
-    private: { investors: ['Google', 'Amazon', 'NVIDIA', 'Salesforce'] },
+    private: { investors: ['Google', 'Amazon', 'NVIDIA', 'Salesforce'], status: 'NVIDIA가 129억 달러에 인수 합의 (2026년 9월) · 미국·EU 심사 중' },
   },
   {
     id: 'sap',

@@ -1,11 +1,11 @@
-// AI 기업 사이의 관계 — 정리 기준: 2026년 10월, 공개 보도 기반.
+// AI 기업 사이의 관계 — 정리 기준: 2026년 12월, 공개 보도 기반.
 //
 // from → to 방향의 의미는 type마다 다르다 (AI_RELATION_TYPES 참고).
 // label:  한 줄 요약 (관계도·목록에 표시)
 // detail: 한두 문장 설명
 // since:  시작 시점 'YYYY' 또는 'YYYY-MM' (모르면 생략)
 // source: 확인한 기사 { title, url } (없으면 화면에서 관련 뉴스 검색 링크를 대신 보여 준다)
-window.AI_RELATIONS_AS_OF = '2026년 10월';
+window.AI_RELATIONS_AS_OF = '2026년 12월';
 
 // 순서가 곧 색 순서다 (styles.css의 --series-1…6, 색각 이상 검증을 거친 고정 순서).
 window.AI_RELATION_TYPES = {
@@ -42,6 +42,7 @@ window.AI_RELATIONS = [
   { from: 'microsoft', to: 'anthropic', type: 'invest', label: '최대 50억 달러 투자', since: '2025-11', detail: '2025년 11월 엔비디아와 함께 투자를 발표했다.' },
   { from: 'nvidia', to: 'anthropic', type: 'invest', label: '최대 100억 달러 투자', since: '2025-11', detail: '2025년 11월 투자를 발표하고 Claude를 엔비디아 시스템에 맞춰 최적화하기로 했다.' },
   { from: 'salesforce', to: 'anthropic', type: 'invest', label: '투자', since: '2023', detail: 'Salesforce Ventures가 2023년 투자했다.' },
+  { from: 'tsmc', to: 'anthropic', type: 'invest', label: '5억 달러 투자 (약 0.03%)', since: '2026-11', detail: '2026년 11월 앤트로픽 상장 때 공모가(주당 83달러)로 약 602만 주를 샀다. 단순 지분 투자라고 밝혔다.', source: { title: 'TSMC acquires 0.03% stake in Anthropic for US$500 million (Focus Taiwan)', url: 'https://focustaiwan.tw/business/202611190023' } },
   { from: 'meta', to: 'scale-ai', type: 'invest', label: '지분 49% (143억 달러)', since: '2025-06', detail: '2025년 6월 143억 달러에 지분 49%를 사들였다.' },
   { from: 'asml', to: 'mistral', type: 'invest', label: '최대 주주 (13억 유로)', since: '2025-09', detail: '2025년 9월 시리즈 C를 주도하며 약 11% 지분의 최대 주주가 됐다.' },
   { from: 'nvidia', to: 'mistral', type: 'invest', label: '투자', since: '2024', detail: '여러 투자 라운드에 참여했다.' },
@@ -71,7 +72,7 @@ window.AI_RELATIONS = [
   { from: 'salesforce', to: 'hugging-face', type: 'invest', label: '투자 (시리즈 D 주도)', since: '2023-08', detail: 'Salesforce Ventures가 2023년 시리즈 D를 주도했다.' },
   { from: 'alphabet', to: 'hugging-face', type: 'invest', label: '투자', since: '2023-08', detail: '2023년 시리즈 D에 참여했다.' },
   { from: 'amazon', to: 'hugging-face', type: 'invest', label: '투자', since: '2023-08', detail: '2023년 시리즈 D에 참여했다.' },
-  { from: 'nvidia', to: 'hugging-face', type: 'invest', label: '투자', since: '2023-08', detail: '2023년 시리즈 D에 참여했다.' },
+  { from: 'nvidia', to: 'hugging-face', type: 'invest', label: '투자 · 인수 추진 중', since: '2023-08', detail: '2023년 시리즈 D에 참여했다. 2026년 9월 129억 달러에 인수하기로 합의했지만 미국·EU 경쟁 당국이 살펴보고 있어 아직 끝나지 않았다 (2027년 상반기 완료 예상).', source: { title: 'Nvidia confirms it will buy Hugging Face for $12.9 billion (TechCrunch)', url: 'https://techcrunch.com/2026/09/03/nvidia-confirms-it-will-buy-hugging-face-for-12-9-billion/' } },
   { from: 'g42', to: 'cerebras', type: 'invest', label: '투자·최대 고객', since: '2023', detail: '지분을 보유했고, 슈퍼컴퓨터 Condor Galaxy를 함께 만든 최대 고객이다.' },
 
   // ───────── 인수·자회사 (모회사 → 자회사) ─────────
