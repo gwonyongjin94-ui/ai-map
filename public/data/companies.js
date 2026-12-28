@@ -1,19 +1,21 @@
-// AI 기업 데이터 — 정보 기준: 2026년 9월. 좌표는 본사 위치의 근사치.
+// AI 기업 데이터 — 정보 기준: 2026년 12월. 좌표는 본사 위치의 근사치.
 //
 // category: frontier(AI 모델 연구소) | bigtech(빅테크) | infra(반도체·인프라) | app(AI 서비스·플랫폼)
 // listings: 상장 정보. symbol은 Yahoo Finance 심볼(시세 조회용). 첫 번째가 대표 상장.
 // parent:   자체 상장이 아니라 모회사 주식으로 시세를 보여줄 때 모회사 이름.
 // private:  비상장 기업의 주요 투자자·상장 추진 현황.
-// note:     최근 주요 변동 사항.
+// note:     최근 주요 변동 사항. 회사가 발표했거나 확정된 일만 적는다.
+// reported: 아직 회사가 확정하지 않은 보도·전망. 화면에서 '보도'라는 표시와 함께 흐리게 보여 준다.
+// sources:  최근 점검에서 확인한 근거 [{ title, url }].
 // wikidata: Wikidata 항목 ID. 데이터 점검이 CEO 변동을 확인할 때 쓴다.
 // logoDomain: 로고(파비콘)를 domain과 다른 곳에서 가져올 때. null이면 이니셜로 표시.
 // news:     뉴스 검색어 { ko, en } (Google News 문법). 없으면 이름으로 검색하고,
 //           빅테크·반도체는 AI 기사만 나오도록 ' AI'를 붙인다. 이름이 흔한 단어일 때 지정.
 // aliases:  name·nameKo 말고 기사 제목에 자주 나오는 다른 이름. 데이터 점검이 인수·합병 기사에서
 //           두 기업이 함께 나왔는지 찾을 때 쓴다. (괄호 속 이름과 ' · '로 나눈 이름은 따로 적지 않아도 된다)
-window.AI_DATA_AS_OF = '2026년 9월';
+window.AI_DATA_AS_OF = '2026년 12월';
 // 마지막으로 사람이 전체를 검토한 날 (데이터 점검이 이 날 이후의 변화만 새 소식으로 봄)
-window.AI_DATA_VERIFIED = '2026-09-29';
+window.AI_DATA_VERIFIED = '2026-12-28';
 
 window.AI_COMPANIES = [
   // ───────────── AI 모델 연구소 ─────────────
@@ -35,13 +37,19 @@ window.AI_COMPANIES = [
       { name: 'ChatGPT', desc: '대화형 AI 비서 · 소비자·기업용' },
       { name: 'GPT 시리즈', desc: '플래그십 대규모 언어모델' },
       { name: 'Codex', desc: '소프트웨어 개발 에이전트' },
-      { name: 'Sora', desc: '텍스트→동영상 생성' },
     ],
     listings: [],
     private: {
-      investors: ['Microsoft', 'SoftBank', 'Thrive Capital'],
-      status: '2026년 6월 상장 서류 비공개 제출 · 2027년 상장 전망',
+      investors: ['Microsoft', 'SoftBank', 'Amazon', 'NVIDIA', 'Thrive Capital'],
+      status: '2026년 6월 상장 서류 비공개 제출 · 2026년에는 상장하지 않기로, 시기는 미정',
     },
+    note: '2026년 3월 기업가치 8,520억 달러로 1,220억 달러 투자 유치 · 동영상 생성 서비스 Sora는 9월 24일 API까지 종료',
+    sources: [
+      { title: '1,220억 달러 투자 유치 (The Next Web)', url: 'https://thenextweb.com/news/openai-122-billion-round-852-billion-valuation-retail-investors' },
+      { title: '상장 서류 비공개 제출 (TechCrunch)', url: 'https://techcrunch.com/2026/06/08/following-anthropic-openai-files-confidentially-for-ipo/' },
+      { title: '올트먼 "2026년에는 상장 안 한다" (Fortune)', url: 'https://fortune.com/2026/09/12/sam-altman-openai-ipo-delay-ill-advised-moment-safety-concerns/' },
+      { title: 'Sora 종료일 (OpenAI 공식 문서)', url: 'https://developers.openai.com/api/docs/deprecations' },
+    ],
   },
   {
     id: 'anthropic',
@@ -79,17 +87,21 @@ window.AI_COMPANIES = [
     wikidata: 'Q15733006',
     aliases: ['DeepMind', '딥마인드'],
     news: { ko: '딥마인드', en: '"DeepMind"' },
-    leader: { name: 'Koray Kavukcuoglu', nameKo: '코라이 카부쿠오글루', title: 'CEO' },
+    leader: { name: 'Koray Kavukcuoglu', nameKo: '코라이 카부쿠오글루', title: '총괄 · 구글 수석부사장(SVP)' },
     summary: '알파고·알파폴드를 만든 구글의 AI 연구 조직. Gemini 모델 개발을 총괄한다.',
     products: [
       { name: 'Gemini', desc: '구글의 멀티모달 기반 모델' },
       { name: 'AlphaFold', desc: '단백질 구조 예측 · 2024 노벨화학상' },
-      { name: 'Veo', desc: '동영상 생성 모델' },
+      { name: 'Gemini Omni · Veo', desc: '동영상 생성 모델 · Gemini 앱은 Omni로 교체' },
       { name: 'Genie', desc: '인터랙티브 월드 모델' },
     ],
     parent: 'Alphabet',
     listings: [{ exchange: 'NASDAQ', ticker: 'GOOGL', symbol: 'GOOGL' }],
-    note: '2026년 8월 데미스 하사비스가 회장 겸 Alphabet 수석과학자로 이동, CTO였던 카부쿠오글루가 CEO 취임',
+    note: '2026년 8월 데미스 하사비스가 회장 겸 Alphabet 수석과학자로 이동, CTO였던 카부쿠오글루가 수석부사장(SVP)으로 조직을 이끈다',
+    sources: [
+      { title: '순다르 피차이·하사비스 메시지 (구글 공식 블로그)', url: 'https://blog.google/company-news/inside-google/message-ceo/next-chapter-ai-momentum/' },
+      { title: 'Gemini 앱 동영상 생성 (구글 공식)', url: 'https://gemini.google/overview/video-generation/' },
+    ],
   },
   {
     id: 'spacex-xai',
@@ -103,17 +115,24 @@ window.AI_COMPANIES = [
     founded: '2002 (xAI 2023)',
     domain: 'x.ai',
     wikidata: 'Q193701',
+    aliases: ['SpaceXAI', 'SpaceXSI'],
     news: { ko: 'xAI OR 그록', en: '"xAI" OR Grok' },
     leader: { name: 'Elon Musk', nameKo: '일론 머스크', title: 'CEO' },
-    summary: '일론 머스크의 AI 회사 xAI가 2026년 2월 SpaceX에 합병됐다. Grok·X·Cursor가 SpaceX의 AI 부문으로 운영된다.',
+    summary: '일론 머스크의 AI 회사 xAI가 2026년 2월 SpaceX에 합병됐고, 7월부터 SpaceXAI라는 이름을 쓴다. Grok·X·Cursor(현 Grok Build)를 운영한다.',
     products: [
       { name: 'Grok', desc: 'AI 챗봇·모델 · X에 통합' },
-      { name: 'Cursor', desc: 'AI 코드 에디터 · 2026년 인수' },
+      { name: 'Grok Build', desc: 'AI 코드 에디터 · 2026년 인수한 옛 Cursor' },
       { name: 'Colossus', desc: '멤피스 초대형 AI 슈퍼컴퓨터' },
       { name: 'X', desc: '소셜 플랫폼 · 학습 데이터·배포 채널' },
     ],
     listings: [{ exchange: 'NASDAQ', ticker: 'SPCX', symbol: 'SPCX' }],
     note: '2026년 6월 12일 나스닥 상장 · 당시 사상 최대 규모 IPO',
+    reported: '머스크가 2026년 10월 AI 부문 이름을 SpaceXSI로 바꾸겠다고 밝혔다. 정식으로 바뀐 날짜는 확인되지 않았다.',
+    sources: [
+      { title: 'SpaceXAI의 Grok 4.5 공개 (TechCrunch)', url: 'https://techcrunch.com/2026/07/08/spacexai-releases-grok-4-5-which-elon-describes-as-an-opus-class-model/' },
+      { title: 'SpaceXSI로 이름 변경 예고 (Euronews)', url: 'https://www.euronews.com/2026/10/05/musk-to-follow-trump-and-rebrand-spacexai-as-spacexsi' },
+      { title: 'Cursor가 Grok Build로 (Grok 공식)', url: 'https://grok.com/news/cursor-is-now-grok-build' },
+    ],
   },
   {
     id: 'mistral',
@@ -132,13 +151,20 @@ window.AI_COMPANIES = [
     leader: { name: 'Arthur Mensch', nameKo: '아르튀르 망슈', title: 'CEO' },
     summary: '유럽을 대표하는 AI 모델 기업. 오픈 웨이트 모델과 유럽 내 소버린 AI 인프라에 집중.',
     products: [
-      { name: 'Le Chat', desc: 'AI 어시스턴트' },
+      { name: 'Vibe', desc: 'AI 비서·코딩 에이전트 · 옛 이름 Le Chat' },
       { name: 'Mistral Large / Medium', desc: '범용 언어모델' },
       { name: 'Codestral · Devstral', desc: '코딩 특화 모델' },
       { name: 'Mistral Compute', desc: '유럽 AI 클라우드 인프라' },
     ],
     listings: [],
-    private: { investors: ['ASML', 'NVIDIA', 'a16z', 'General Catalyst'] },
+    private: {
+      investors: ['삼성전자', 'ASML', 'NVIDIA', 'a16z', 'General Catalyst'],
+      status: '2026년 9월 시리즈 D 30억 유로 유치 (삼성전자 주도, 기업가치 210억 유로 이상)',
+    },
+    sources: [
+      { title: '시리즈 D 30억 유로 (TechCrunch)', url: 'https://techcrunch.com/2026/09/08/mistral-raises-e3b-as-sovereign-ai-becomes-big-business/' },
+      { title: 'Le Chat이 Vibe로 (Mistral 공식 도움말)', url: 'https://help.mistral.ai/en/articles/682992-le-chat-is-now-vibe' },
+    ],
   },
   {
     id: 'deepseek',
@@ -161,9 +187,14 @@ window.AI_COMPANIES = [
     ],
     listings: [],
     private: {
-      investors: ['High-Flyer(환팡퀀트)'],
-      status: '상하이 커촹반(STAR Market) 상장 추진 보도',
+      investors: ['High-Flyer(환팡퀀트)', 'Tencent', 'CATL'],
+      status: '2026년 첫 외부 투자 유치 (약 500억 위안, 기업가치 3,500억 위안 이상)',
     },
+    reported: '상하이 커촹반(STAR Market)에 2027년 2월 초까지 상장을 신청해 2027년 중반 상장하는 것이 목표라고 로이터가 소식통을 인용해 전했다 (목표 기업가치 약 2,500억 달러). 바뀔 수 있고, 회사 발표는 아니다.',
+    sources: [
+      { title: '첫 외부 투자 (차이신)', url: 'https://www.caixinglobal.com/2026-07-17/deepseek-reaches-52-billion-valuation-in-round-backed-by-tencent-catl-102465358.html' },
+      { title: '상하이 상장 계획 보도 (StockAnalysis·로이터 인용)', url: 'https://stockanalysis.com/news/deepseek-weighs-250b-ipo-valuation/' },
+    ],
   },
   {
     id: 'moonshot',
@@ -188,8 +219,12 @@ window.AI_COMPANIES = [
     listings: [],
     private: {
       investors: ['Alibaba', 'Tencent'],
-      status: '2026년 7월 홍콩 IPO 비공개 신청',
+      status: '홍콩 상장 추진 중으로 알려짐',
     },
+    reported: '2026년 9월 홍콩 증시에 상장 서류를 비공개로 냈고, 이르면 2027년 1분기 상장을 목표로 한다는 보도. 회사는 확인해 주지 않았다.',
+    sources: [
+      { title: '홍콩 상장 비공개 신청 보도 (헤럴드경제)', url: 'https://biz.heraldcorp.com/article/10862988' },
+    ],
   },
   {
     id: 'zhipu',
@@ -256,6 +291,10 @@ window.AI_COMPANIES = [
     products: [{ name: '비공개', desc: '초지능 연구 · 출시 제품 없음' }],
     listings: [],
     private: { investors: ['Greenoaks', 'a16z', 'Alphabet', 'NVIDIA'] },
+    note: '2026년 7월 NVIDIA와 장기 파트너십 체결 · 추가 투자를 받고 차세대 GPU(Vera Rubin)를 쓰기로',
+    sources: [
+      { title: 'SSI·NVIDIA 파트너십 (TechCrunch)', url: 'https://techcrunch.com/2026/07/27/ilya-sutskevers-safe-superintelligence-partners-with-nvidia-to-scale-its-ai-research/' },
+    ],
   },
   {
     id: 'thinking-machines',
@@ -273,9 +312,15 @@ window.AI_COMPANIES = [
     news: { ko: '싱킹머신즈 OR 무라티', en: '"Thinking Machines" AI' },
     leader: { name: 'Mira Murati', nameKo: '미라 무라티', title: '창업자·CEO' },
     summary: '전 OpenAI CTO 미라 무라티가 세운 연구소. 사용자 맞춤형·협업형 AI를 지향한다.',
-    products: [{ name: 'Tinker', desc: '오픈 모델 파인튜닝 API' }],
+    products: [
+      { name: 'Inkling', desc: '오픈 웨이트 언어모델 · 2026년 7월 첫 공개' },
+      { name: 'Tinker', desc: '오픈 모델 파인튜닝 API' },
+    ],
     listings: [],
     private: { investors: ['a16z', 'NVIDIA'] },
+    sources: [
+      { title: '첫 오픈 모델 Inkling (The Next Web)', url: 'https://thenextweb.com/news/thinking-machines-inkling-open-weight-model' },
+    ],
   },
   {
     id: 'cohere',
@@ -298,8 +343,15 @@ window.AI_COMPANIES = [
       { name: 'Embed · Rerank', desc: '검색 증강(RAG)용 모델' },
     ],
     listings: [],
-    private: { investors: ['NVIDIA', 'Oracle', 'Salesforce Ventures'] },
-    note: '2026년 9월 독일 Aleph Alpha와 합병 계약 체결',
+    private: {
+      investors: ['Schwarz Group', 'NVIDIA', 'Oracle', 'Salesforce Ventures'],
+      status: '2026년 10월 시리즈 E 1차 마감 (Schwarz Group 주도, 기업가치 357억 캐나다달러)',
+    },
+    note: '2026년 12월 독일 Aleph Alpha와 합병 완료 · 캐나다와 독일을 거점으로 운영',
+    sources: [
+      { title: 'Aleph Alpha 합병 완료 (Global News)', url: 'https://globalnews.ca/news/12205113/cohere-merger-german-ai-company/' },
+      { title: '시리즈 E 1차 마감 (Light Reading)', url: 'https://lightreading.com/ai-machine-learning/cohere-wraps-initial-close-of-new-funding-round-to-fuel-sovereign-ai-efforts' },
+    ],
   },
   {
     id: 'sakana',
@@ -317,11 +369,19 @@ window.AI_COMPANIES = [
     leader: { name: 'David Ha', nameKo: '데이비드 하', title: '공동창업자·CEO' },
     summary: '구글 출신 연구자들이 세운 일본 AI 연구소. 자연에서 영감을 얻은 진화적 모델 기법 연구.',
     products: [
+      { name: 'Sakana Fugu', desc: '여러 모델을 조합해 쓰는 멀티에이전트 모델' },
+      { name: 'Sakana Marlin', desc: '오래 걸리는 조사를 대신하는 리서치 AI' },
+      { name: 'Sakana Chat', desc: '일본어 AI 챗봇' },
       { name: 'AI Scientist', desc: '연구 자동화 에이전트' },
       { name: '진화적 모델 병합', desc: '모델 합성 기술' },
     ],
     listings: [],
     private: { investors: ['NVIDIA', 'MUFG'] },
+    reported: '이르면 2027년 가을 상장을 검토 중이라고 교도통신이 전했다 (2026년 11월). 회사는 "정식으로 결정한 사실은 없다"고 밝혔다.',
+    sources: [
+      { title: '제품 개발 책임자 인터뷰 (Sakana AI 공식)', url: 'https://sakana.ai/product-development-interview/' },
+      { title: '2027년 가을 상장 검토 보도 (교도통신·구마모토일일신문)', url: 'https://kumanichi.com/articles/2055910' },
+    ],
   },
   {
     id: 'upstage',
@@ -344,7 +404,14 @@ window.AI_COMPANIES = [
       { name: 'AskUp', desc: '카카오톡 기반 AI 챗봇' },
     ],
     listings: [],
-    private: { status: '2026년 하반기 코스닥 상장 추진' },
+    private: { status: '국내 상장 준비 중 · 시장(코스피·코스닥)과 시기는 미정' },
+    note: '2026년 5월 카카오에서 포털 "다음" 운영사 AXZ를 인수하는 최종 계약 체결 (주식 교환 방식)',
+    reported: '2026년 안에 하려던 상장 예비심사 신청을 2027년으로 미뤘다는 보도 (2026년 12월).',
+    sources: [
+      { title: '포털 다음 인수 최종 계약 (경향신문)', url: 'https://www.khan.co.kr/article/202605071053001/' },
+      { title: '상장 시장·시기 미정 (ZDNet Korea)', url: 'https://zdnet.co.kr/view?no=20260922165232' },
+      { title: '예비심사 신청 연기 보도 (뉴스1)', url: 'https://www.news1.kr/industry/sb-founded/6386015' },
+    ],
   },
   {
     id: 'sarvam',
@@ -360,14 +427,20 @@ window.AI_COMPANIES = [
     wikidata: 'Q134437782',
     aliases: ['Sarvam', '사르밤'],
     news: { en: '"Sarvam" AI' },
-    leader: { name: 'Vivek Raghavan', nameKo: '비벡 라가반', title: '공동창업자·CEO' },
+    leader: { name: 'Vivek Raghavan · Pratyush Kumar', nameKo: '비벡 라가반 · 프라티유시 쿠마르', title: '공동창업자' },
     summary: '인도 정부 IndiaAI 미션의 국가 기반 모델 개발사로 선정된 스타트업. 인도 현지어 특화.',
     products: [
       { name: 'Sarvam 모델', desc: '인도어 특화 언어모델' },
       { name: '음성 AI', desc: '인도 현지어 음성인식·합성' },
     ],
     listings: [],
-    private: { investors: ['Lightspeed', 'Peak XV', 'Khosla Ventures'] },
+    private: {
+      investors: ['HCLTech', 'Bessemer', 'Lightspeed', 'Peak XV', 'Khosla Ventures'],
+      status: '2026년 6월 시리즈 B 1차 마감 2억 3,400만 달러 (HCLTech 주도, 기업가치 15억 달러)',
+    },
+    sources: [
+      { title: '시리즈 B 발표 (Sarvam AI 공식)', url: 'https://www.sarvam.ai/announcing-series-b' },
+    ],
   },
 
   // ───────────── 빅테크 ─────────────
@@ -407,14 +480,18 @@ window.AI_COMPANIES = [
     domain: 'microsoft.com',
     wikidata: 'Q2283',
     leader: { name: 'Satya Nadella', nameKo: '사티아 나델라', title: '회장·CEO' },
-    summary: 'OpenAI의 최대 투자자이자 Azure 클라우드로 AI 인프라를 공급. Copilot을 전 제품에 통합.',
+    summary: 'OpenAI 지분 약 27%(2025년 10월 기준)를 가진 주요 주주이자 Azure 클라우드로 AI 인프라를 공급. Copilot을 전 제품에 통합.',
     products: [
       { name: 'Microsoft 365 Copilot', desc: '업무용 AI 비서' },
       { name: 'GitHub Copilot', desc: 'AI 코딩 도구' },
-      { name: 'Azure AI Foundry', desc: '기업용 AI 개발 플랫폼' },
+      { name: 'Microsoft Foundry', desc: '기업용 AI 개발 플랫폼 · 옛 Azure AI Foundry' },
       { name: 'MAI 모델', desc: '자체 개발 AI 모델' },
     ],
     listings: [{ exchange: 'NASDAQ', ticker: 'MSFT', symbol: 'MSFT' }],
+    sources: [
+      { title: 'OpenAI 지분 약 27% (Microsoft 공식 블로그)', url: 'https://blogs.microsoft.com/blog/2025/10/28/the-next-chapter-of-the-microsoft-openai-partnership/' },
+      { title: 'Microsoft Foundry 소개 (Microsoft Learn)', url: 'https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry' },
+    ],
   },
   {
     id: 'meta',
@@ -432,10 +509,14 @@ window.AI_COMPANIES = [
     summary: '페이스북·인스타그램 모회사. 초지능 연구조직(MSL)을 만들고 AI 인재·인프라에 대규모 투자 중.',
     products: [
       { name: 'Meta AI', desc: '앱 전반에 통합된 AI 비서' },
-      { name: 'Llama', desc: '오픈 웨이트 언어모델' },
+      { name: 'Muse', desc: '초지능 연구조직(MSL)이 만든 주력 모델군 · 2026년 4월 첫 공개' },
+      { name: 'Llama', desc: '이전 세대 오픈 웨이트 언어모델' },
       { name: 'Ray-Ban Meta', desc: 'AI 스마트 글래스' },
     ],
     listings: [{ exchange: 'NASDAQ', ticker: 'META', symbol: 'META' }],
+    sources: [
+      { title: 'MSL의 첫 모델 Muse Spark (TechCrunch)', url: 'https://techcrunch.com/2026/04/08/meta-debuts-the-muse-spark-model-in-a-ground-up-overhaul-of-its-ai/' },
+    ],
   },
   {
     id: 'amazon',
@@ -451,14 +532,18 @@ window.AI_COMPANIES = [
     wikidata: 'Q3884',
     aliases: ['AWS'],
     leader: { name: 'Andy Jassy', nameKo: '앤디 재시', title: 'CEO' },
-    summary: '세계 최대 클라우드 AWS를 통해 AI 인프라를 공급. Anthropic의 핵심 투자자.',
+    summary: '세계 최대 클라우드 AWS를 통해 AI 인프라를 공급. Anthropic의 핵심 투자자이고, 2026년 OpenAI에도 최대 500억 달러를 투자하기로 했다.',
     products: [
       { name: 'Amazon Bedrock', desc: '생성형 AI 모델 플랫폼' },
-      { name: 'Amazon Nova', desc: '자체 기반 모델' },
+      { name: 'Amazon Nova · Ergo', desc: '자체 기반 모델 · Ergo는 첫 오픈 웨이트 (2026년 12월)' },
       { name: 'Trainium', desc: '자체 AI 학습 칩' },
       { name: 'Alexa+', desc: '생성형 AI 음성 비서' },
     ],
     listings: [{ exchange: 'NASDAQ', ticker: 'AMZN', symbol: 'AMZN' }],
+    sources: [
+      { title: 'OpenAI에 최대 500억 달러 (The Next Web)', url: 'https://thenextweb.com/news/openai-122-billion-round-852-billion-valuation-retail-investors' },
+      { title: '첫 오픈 웨이트 모델 Ergo (StockAnalysis)', url: 'https://stockanalysis.com/news/amazon-ergo-open-weight-ai-model/' },
+    ],
   },
   {
     id: 'apple',
@@ -476,12 +561,15 @@ window.AI_COMPANIES = [
     summary: '온디바이스 AI와 개인정보 보호를 앞세운 Apple Intelligence를 아이폰·맥에 탑재.',
     products: [
       { name: 'Apple Intelligence', desc: '온디바이스 AI 기능군' },
-      { name: 'Siri', desc: '음성 비서' },
+      { name: 'Siri', desc: '음성 비서 · 2026년 Google Gemini 기반으로 전면 개편' },
       { name: 'Apple 실리콘', desc: 'Neural Engine 탑재 칩' },
       { name: 'Private Cloud Compute', desc: '프라이버시 AI 클라우드' },
     ],
     listings: [{ exchange: 'NASDAQ', ticker: 'AAPL', symbol: 'AAPL' }],
     note: '2026년 9월 1일 존 터너스 CEO 취임, 팀 쿡은 이사회 의장으로',
+    sources: [
+      { title: 'Gemini 기반 새 Siri (The Next Web)', url: 'https://thenextweb.com/news/apple-wwdc-2026-siri-ai-gemini-ios-27' },
+    ],
   },
   {
     id: 'oracle',
@@ -522,11 +610,14 @@ window.AI_COMPANIES = [
     products: [
       { name: 'Qwen', desc: '오픈 웨이트 언어모델(통의천문)' },
       { name: 'Alibaba Cloud', desc: 'AI 클라우드' },
-      { name: 'Quark', desc: 'AI 어시스턴트 앱' },
+      { name: 'Qwen 앱 · Quark', desc: '소비자용 AI 비서 앱' },
     ],
     listings: [
       { exchange: 'NYSE', ticker: 'BABA', symbol: 'BABA' },
       { exchange: 'HKEX', ticker: '9988', symbol: '9988.HK' },
+    ],
+    sources: [
+      { title: 'Qwen 앱 소개 (알리바바그룹 공식)', url: 'https://www.alibabagroup.com/document-1948497434959151104' },
     ],
   },
   {
@@ -566,13 +657,16 @@ window.AI_COMPANIES = [
     domain: 'tencent.com',
     wikidata: 'Q860580',
     leader: { name: 'Pony Ma', nameKo: '마화텅', title: '회장·CEO' },
-    summary: '위챗 운영사. 자체 Hunyuan 모델과 AI 비서 Yuanbao를 위챗 생태계에 통합.',
+    summary: '위챗 운영사. 자체 Hy(훈위안) 모델과 AI 비서 Yuanbao를 위챗 생태계에 통합.',
     products: [
-      { name: 'Hunyuan', desc: '언어·3D·영상 모델(훈위안)' },
+      { name: 'Tencent Hy (Hunyuan)', desc: '언어·3D·영상 모델(훈위안)' },
       { name: 'Yuanbao', desc: 'AI 비서 앱(위안바오)' },
       { name: 'Tencent Cloud', desc: 'AI 클라우드' },
     ],
     listings: [{ exchange: 'HKEX', ticker: '0700', symbol: '0700.HK' }],
+    sources: [
+      { title: '훈위안 Hy3 정식 출시 (차이신)', url: 'https://www.caixinglobal.com/2026-07-06/tencent-launches-upgraded-hunyuan-3-ai-model-with-free-agent-feature-102461489.html' },
+    ],
   },
   {
     id: 'bytedance',
@@ -596,6 +690,10 @@ window.AI_COMPANIES = [
     ],
     listings: [],
     private: { investors: ['SIG', 'General Atlantic', 'KKR'] },
+    reported: 'CEO 량루보가 AI 연구 조직 Seed를 직접 맡았다는 블룸버그 보도 (2026년 12월, 내부 메모 인용).',
+    sources: [
+      { title: 'AI 조직 개편 보도 (Marketing-Interactive)', url: 'https://www.marketing-interactive.com/bytedance-restructures-ai-operations' },
+    ],
   },
   {
     id: 'huawei',
@@ -655,11 +753,14 @@ window.AI_COMPANIES = [
     leader: { name: 'Chung Shin-a', nameKo: '정신아', title: '대표이사' },
     summary: '카카오톡 운영사. OpenAI와 제휴해 카카오톡 중심의 AI 에이전트 생태계를 구축 중. (법인 본사: 제주)',
     products: [
-      { name: 'Kanana', desc: '자체 언어모델·AI 메이트' },
+      { name: 'Kanana', desc: '자체 언어모델 · 카카오톡 속 AI 기능' },
       { name: '카카오톡 × ChatGPT', desc: '카카오톡 안의 ChatGPT' },
     ],
     listings: [{ exchange: 'KRX 코스피', ticker: '035720', symbol: '035720.KS' }],
-    note: '2026년 3월 정신아 대표 연임 확정',
+    note: '2026년 3월 정신아 대표 연임 확정 · 10월 독립 앱 "카나나"를 종료하고 카카오톡 안 AI에 집중',
+    sources: [
+      { title: '카나나 앱 종료 (디지털데일리)', url: 'https://www.ddaily.co.kr/page/view/2026091517393794188' },
+    ],
   },
   {
     id: 'lg-ai-research',
@@ -706,6 +807,11 @@ window.AI_COMPANIES = [
       { name: 'Cosmos · Omniverse', desc: '로보틱스·물리 AI 플랫폼' },
     ],
     listings: [{ exchange: 'NASDAQ', ticker: 'NVDA', symbol: 'NVDA' }],
+    note: '2026년 11월 12일 젠슨 황이 CEO에서 물러났다가 11월 23일 이사회 만장일치로 복귀',
+    sources: [
+      { title: '젠슨 황 복귀 (NVIDIA 공식 발표)', url: 'https://nvidianews.nvidia.com/news/nvidia-board-reinstates-jensen-huang-as-president-ceo-and-board-director' },
+      { title: '젠슨 황 사임 (CNBC)', url: 'https://www.cnbc.com/2026/11/12/nvidia-jensen-huang-ceo-live-updates.html' },
+    ],
   },
   {
     id: 'amd',
@@ -764,11 +870,14 @@ window.AI_COMPANIES = [
     leader: { name: 'Andrew Feldman', nameKo: '앤드루 펠드먼', title: '공동창업자·CEO' },
     summary: '웨이퍼 한 장을 통째로 쓰는 초대형 칩으로 초고속 AI 추론을 제공. 2026년 5월 나스닥 상장.',
     products: [
-      { name: 'WSE-3', desc: '웨이퍼 스케일 AI 칩' },
-      { name: 'CS-3', desc: 'AI 슈퍼컴퓨터 시스템' },
+      { name: 'WSE-3 · WSE-3 Turbo', desc: '웨이퍼 스케일 AI 칩' },
+      { name: 'CS-3 · CS-4', desc: 'AI 슈퍼컴퓨터 시스템 · CS-4는 2026년 8월 공개' },
       { name: 'Cerebras Inference', desc: '초고속 추론 클라우드' },
     ],
     listings: [{ exchange: 'NASDAQ', ticker: 'CBRS', symbol: 'CBRS' }],
+    sources: [
+      { title: 'CS-4 소개 (Cerebras 공식 블로그)', url: 'https://www.cerebras.ai/blog/introducing-cerebras-cs-4' },
+    ],
   },
   {
     id: 'coreweave',
@@ -823,7 +932,7 @@ window.AI_COMPANIES = [
     domain: 'asml.com',
     wikidata: 'Q297879',
     leader: { name: 'Christophe Fouquet', nameKo: '크리스토프 푸케', title: 'CEO' },
-    summary: '첨단 칩 생산에 필수인 EUV 노광장비를 세계에서 유일하게 만드는 회사. Mistral AI 최대 투자자.',
+    summary: '첨단 칩 생산에 필수인 EUV 노광장비를 세계에서 유일하게 만드는 회사. Mistral AI 지분 약 11%를 가진 주요 주주다.',
     products: [
       { name: 'EUV 노광장비', desc: '7nm 이하 공정 필수 장비' },
       { name: 'High-NA EUV', desc: '차세대 2nm 이하 공정용' },
@@ -831,6 +940,9 @@ window.AI_COMPANIES = [
     listings: [
       { exchange: 'Euronext 암스테르담', ticker: 'ASML', symbol: 'ASML.AS' },
       { exchange: 'NASDAQ', ticker: 'ASML', symbol: 'ASML' },
+    ],
+    sources: [
+      { title: 'Mistral 지분 약 11% 유지 (Techzine)', url: 'https://www.techzine.eu/news/applications/144205/asml-maintains-stake-in-mistral-with-400-million/' },
     ],
   },
   {
@@ -847,12 +959,16 @@ window.AI_COMPANIES = [
     wikidata: 'Q296782',
     news: { ko: 'Arm 반도체', en: '"Arm Holdings"' },
     leader: { name: 'Rene Haas', nameKo: '르네 하스', title: 'CEO' },
-    summary: '스마트폰부터 AI 데이터센터 CPU까지 쓰이는 칩 설계 IP 기업. 소프트뱅크가 최대주주.',
+    summary: '스마트폰부터 AI 데이터센터 CPU까지 쓰이는 칩 설계 IP 기업. 2026년에는 직접 설계한 데이터센터 CPU도 내놨다. 소프트뱅크가 최대주주.',
     products: [
       { name: 'Arm 아키텍처', desc: 'CPU 설계 IP 라이선스' },
       { name: 'Neoverse', desc: '데이터센터용 CPU 플랫폼' },
+      { name: 'Arm AGI CPU', desc: '직접 설계해 파는 첫 데이터센터 CPU · 2026년 3월' },
     ],
     listings: [{ exchange: 'NASDAQ', ticker: 'ARM', symbol: 'ARM' }],
+    sources: [
+      { title: '첫 자체 칩 AGI CPU (Arm 공식 발표)', url: 'https://newsroom.arm.com/news/arm-agi-cpu-launch' },
+    ],
   },
   {
     id: 'samsung',
@@ -896,7 +1012,14 @@ window.AI_COMPANIES = [
       { name: 'HBM3E · HBM4', desc: 'AI 가속기용 고대역폭 메모리' },
       { name: 'eSSD', desc: 'AI 데이터센터용 스토리지' },
     ],
-    listings: [{ exchange: 'KRX 코스피', ticker: '000660', symbol: '000660.KS' }],
+    listings: [
+      { exchange: 'KRX 코스피', ticker: '000660', symbol: '000660.KS' },
+      { exchange: 'NASDAQ', ticker: 'SKHY', symbol: 'SKHY' },
+    ],
+    note: '2026년 7월 10일 나스닥에 미국예탁증권(ADR) 상장 · 약 40조 원 조달 (ADR 10주 = 보통주 1주)',
+    sources: [
+      { title: '나스닥 ADR 상장 (코리아타임스)', url: 'https://www.koreatimes.co.kr/amp/business/companies/20260710/sk-hynix-lists-adrs-on-nasdaq-to-expand-global-ai-presence' },
+    ],
   },
   {
     id: 'rebellions',
@@ -918,6 +1041,10 @@ window.AI_COMPANIES = [
     ],
     listings: [],
     private: { investors: ['KT', '삼성전자'], status: '국내 상장 추진 (2027년 목표)' },
+    reported: '2026년 안에 하려던 상장 예비심사 신청을 2027년으로 미뤘다는 보도 (2026년 12월).',
+    sources: [
+      { title: '예비심사 신청 연기 보도 (뉴스1)', url: 'https://www.news1.kr/industry/sb-founded/6386015' },
+    ],
   },
   {
     id: 'furiosa',
@@ -939,7 +1066,13 @@ window.AI_COMPANIES = [
       { name: 'WARBOY', desc: '비전 AI 추론 칩' },
     ],
     listings: [],
-    private: { status: '상장 추진 중' },
+    private: {
+      investors: ['국민성장펀드', 'Infinitum', 'Cisco Investments', 'KDB'],
+      status: '2026년 10월 시리즈 D 약 8,200억 원 유치 (기업가치 약 3조 8,000억 원) · 상장 추진 중',
+    },
+    sources: [
+      { title: '시리즈 D 투자 유치 완료 (바이라인네트워크)', url: 'https://byline.network/2026/10/7348729472839429/' },
+    ],
   },
   {
     id: 'softbank',
@@ -960,9 +1093,13 @@ window.AI_COMPANIES = [
     products: [
       { name: 'Stargate', desc: 'OpenAI·Oracle과 미국 AI 데이터센터' },
       { name: 'Arm', desc: '칩 설계 자회사' },
+      { name: 'Ampere', desc: '데이터센터용 CPU 자회사 · 2025년 11월 인수' },
       { name: 'SB OAI Japan', desc: 'OpenAI 합작 기업용 AI' },
     ],
     listings: [{ exchange: 'TSE 도쿄', ticker: '9984', symbol: '9984.T' }],
+    sources: [
+      { title: 'Ampere 인수 완료 (소프트뱅크그룹 공식 발표)', url: 'https://amperecomputing.com/press/completion-of-acquisition-of-ampere-computing' },
+    ],
   },
   {
     id: 'g42',
@@ -985,7 +1122,10 @@ window.AI_COMPANIES = [
       { name: 'Jais', desc: '아랍어 언어모델' },
     ],
     listings: [],
-    private: { investors: ['Microsoft'] },
+    private: { investors: ['Mubadala', 'Silver Lake', 'Microsoft'] },
+    sources: [
+      { title: '주주 구성 (위키백과)', url: 'https://en.wikipedia.org/wiki/G42_(company)' },
+    ],
   },
 
   // ───────────── AI 서비스·플랫폼 ─────────────
@@ -995,9 +1135,9 @@ window.AI_COMPANIES = [
     nameKo: '팔란티어',
     category: 'app',
     country: 'US',
-    city: '덴버',
-    lat: 39.7515,
-    lng: -104.9983,
+    city: '마이애미',
+    lat: 25.956,
+    lng: -80.146,
     founded: 2003,
     domain: 'palantir.com',
     wikidata: 'Q2047336',
@@ -1009,6 +1149,10 @@ window.AI_COMPANIES = [
       { name: 'Gotham', desc: '국방·정보기관용 분석' },
     ],
     listings: [{ exchange: 'NASDAQ', ticker: 'PLTR', symbol: 'PLTR' }],
+    note: '2026년 2월 본사를 덴버에서 마이애미로 이전',
+    sources: [
+      { title: '본사 마이애미 이전 (WLRN)', url: 'https://www.wlrn.org/business/2026-02-17/palantir-miami-headquarters' },
+    ],
   },
   {
     id: 'databricks',
@@ -1030,7 +1174,13 @@ window.AI_COMPANIES = [
       { name: 'Lakebase', desc: 'AI 앱용 데이터베이스' },
     ],
     listings: [],
-    private: { investors: ['Thrive Capital', 'a16z', 'NVIDIA'] },
+    private: {
+      investors: ['TPG', 'Thrive Capital', 'a16z', 'NVIDIA'],
+      status: '2026년 12월 40억 달러 유치 (TPG 주도, 기업가치 2,360억 달러)',
+    },
+    sources: [
+      { title: '40억 달러 투자 유치 (The Next Web)', url: 'https://thenextweb.com/news/databricks-valuation-236bn-4bn-tpg-revenue-8bn' },
+    ],
   },
   {
     id: 'perplexity',
@@ -1049,10 +1199,18 @@ window.AI_COMPANIES = [
     products: [
       { name: 'Perplexity', desc: 'AI 답변 엔진' },
       { name: 'Comet', desc: 'AI 에이전트 브라우저' },
+      { name: 'Perplexity Computer', desc: '여러 모델을 부려 일을 끝까지 처리하는 에이전트 · 2026년 2월' },
       { name: 'Sonar API', desc: '검색 기반 AI API' },
     ],
     listings: [],
-    private: { investors: ['NVIDIA', 'SoftBank', 'IVP'] },
+    private: {
+      investors: ['NVIDIA', 'SoftBank', 'IVP'],
+      status: '2026년 12월 기업가치 350억 달러로 투자 유치 (NVIDIA 참여, 금액은 비공개)',
+    },
+    sources: [
+      { title: '기업가치 350억 달러 (SiliconANGLE)', url: 'https://siliconangle.com/2026/12/14/perplexity-ai-reveals-nvidia-backed-it-with-fresh-funding-at-a-cool-35b-valuation/' },
+      { title: 'Perplexity Computer 공개 (TechCrunch)', url: 'https://techcrunch.com/2026/02/27/perplexitys-new-computer-is-another-bet-that-users-need-many-ai-models' },
+    ],
   },
   {
     id: 'cursor',
@@ -1066,18 +1224,22 @@ window.AI_COMPANIES = [
     founded: 2022,
     domain: 'cursor.com',
     wikidata: 'Q135683783',
-    aliases: ['애니스피어'],
+    aliases: ['애니스피어', 'Grok Build'],
     news: { ko: '커서 AI 코딩', en: '"Cursor" AI coding' },
     leader: { name: 'Michael Truell', nameKo: '마이클 트루엘', title: '공동창업자·CEO' },
-    summary: 'MIT 동문들이 만든 AI 코드 에디터. 가장 빠르게 성장한 개발자 도구 중 하나로, 2026년 SpaceX에 인수됐다.',
+    summary: 'MIT 동문들이 만든 AI 코드 에디터. 가장 빠르게 성장한 개발자 도구 중 하나로, 2026년 SpaceX에 인수됐고 앱 이름은 Grok Build로 바뀌었다.',
     products: [
-      { name: 'Cursor', desc: 'AI 코드 에디터' },
+      { name: 'Grok Build', desc: 'AI 코드 에디터 · 옛 Cursor 앱' },
       { name: 'Composer', desc: '자체 코딩 모델' },
       { name: 'Bugbot', desc: 'AI 코드 리뷰' },
     ],
     parent: 'SpaceX',
     listings: [{ exchange: 'NASDAQ', ticker: 'SPCX', symbol: 'SPCX' }],
-    note: '2026년 6월 SpaceX가 600억 달러(전액 주식)에 인수 발표, 8월 인수 완료 · SpaceX AI 부문 자회사',
+    note: '2026년 6월 SpaceX가 600억 달러(전액 주식)에 인수 발표, 8월 인수 완료 · 11월 30일 앱 이름을 Grok Build로 변경',
+    sources: [
+      { title: 'Cursor가 Grok Build로 (Grok 공식)', url: 'https://grok.com/news/cursor-is-now-grok-build' },
+      { title: 'SpaceX의 인수 완료 (TechCrunch)', url: 'https://techcrunch.com/2026/08/15/spacex-officially-closes-its-cursor-acquisition/' },
+    ],
   },
   {
     id: 'scale-ai',
@@ -1120,9 +1282,12 @@ window.AI_COMPANIES = [
     products: [
       { name: 'Agentforce', desc: '기업용 AI 에이전트' },
       { name: 'Slack AI', desc: '협업툴 AI 기능' },
-      { name: 'Data Cloud', desc: '고객 데이터 플랫폼' },
+      { name: 'Data 360', desc: '고객 데이터 플랫폼 · 옛 Data Cloud' },
     ],
     listings: [{ exchange: 'NYSE', ticker: 'CRM', symbol: 'CRM' }],
+    sources: [
+      { title: 'Data Cloud가 Data 360으로 (Salesforce Ben)', url: 'https://www.salesforceben.com/salesforce-data-cloud-renamed-to-data-360-as-part-of-agentforce-360/' },
+    ],
   },
   {
     id: 'hugging-face',
@@ -1144,7 +1309,10 @@ window.AI_COMPANIES = [
       { name: 'LeRobot · Reachy Mini', desc: '오픈소스 로보틱스' },
     ],
     listings: [],
-    private: { investors: ['Google', 'Amazon', 'NVIDIA', 'Salesforce'], status: 'NVIDIA가 129억 달러에 인수 합의 (2026년 9월) · 미국·EU 심사 중' },
+    private: { investors: ['Google', 'Amazon', 'NVIDIA', 'Salesforce'], status: 'NVIDIA가 129억 달러에 인수 합의 (2026년 9월) · 미국·EU 심사 중, 2027년 상반기 완료 예상' },
+    sources: [
+      { title: 'EU 집행위 심사로 (StockAnalysis)', url: 'https://stockanalysis.com/news/eu-to-review-nvidia-hugging-face-deal/' },
+    ],
   },
   {
     id: 'sap',
@@ -1168,6 +1336,10 @@ window.AI_COMPANIES = [
     listings: [
       { exchange: 'XETRA 프랑크푸르트', ticker: 'SAP', symbol: 'SAP.DE' },
       { exchange: 'NYSE', ticker: 'SAP', symbol: 'SAP' },
+    ],
+    note: '2026년 12월 기업 계획 소프트웨어 회사 Pigment 인수를 위한 독점 협상 시작 · 2027년 상반기 마무리 예상',
+    sources: [
+      { title: 'Pigment 인수 협상 (SAP 공식 발표)', url: 'https://news.sap.com/2026/12/sap-to-acquire-pigment/' },
     ],
   },
   {
@@ -1206,10 +1378,15 @@ window.AI_COMPANIES = [
     wikidata: 'Q128801641',
     news: { ko: '블랙포레스트랩스', en: '"Black Forest Labs"' },
     leader: { name: 'Robin Rombach', nameKo: '로빈 롬바흐', title: '공동창업자·CEO' },
-    summary: 'Stable Diffusion 원개발자들이 세운 이미지 생성 AI 기업.',
-    products: [{ name: 'FLUX', desc: '이미지 생성·편집 모델' }],
+    summary: 'Stable Diffusion 원개발자들이 세운 이미지·영상 생성 AI 기업.',
+    products: [{ name: 'FLUX', desc: '이미지·영상 생성·편집 모델' }],
     listings: [],
     private: { investors: ['a16z'] },
+    note: '2026년 12월 로봇 AI 기업 Mimic Robotics 인수',
+    sources: [
+      { title: 'Mimic Robotics 인수 (Tech.eu)', url: 'https://tech.eu/2026/12/10/black-forest-labs-buys-mimic-robotics-in-a-nine-figure-deal/' },
+      { title: 'FLUX 3.1 Video (Black Forest Labs 공식)', url: 'https://bfl.ai/blog/flux-3-1-video' },
+    ],
   },
   {
     id: 'elevenlabs',
@@ -1231,7 +1408,13 @@ window.AI_COMPANIES = [
       { name: 'Eleven Music', desc: '음악 생성' },
     ],
     listings: [],
-    private: { investors: ['a16z', 'ICONIQ', 'Sequoia'] },
+    private: {
+      investors: ['a16z', 'ICONIQ', 'Sequoia'],
+      status: '2026년 9월 기업가치 220억 달러로 기존 주주 지분 3억 달러어치 매각',
+    },
+    sources: [
+      { title: '기업가치 220억 달러 (The Next Web)', url: 'https://thenextweb.com/news/elevenlabs-valuation-22bn-300m-tender-wellington-t-rowe-price' },
+    ],
   },
   {
     id: 'sensetime',
@@ -1265,7 +1448,7 @@ window.AI_COMPANIES = [
     founded: 2014,
     domain: 'preferred.jp',
     wikidata: 'Q53309069',
-    leader: { name: 'Toru Nishikawa', nameKo: '니시카와 도루', title: '공동창업자·CEO' },
+    leader: { name: 'Daisuke Okanohara', nameKo: '오카노하라 다이스케', title: '공동창업자·CEO' },
     summary: '일본 최대 AI 유니콘. 자체 언어모델부터 AI 칩까지 수직 통합을 추구한다.',
     products: [
       { name: 'PLaMo', desc: '일본어 특화 언어모델' },
@@ -1273,6 +1456,11 @@ window.AI_COMPANIES = [
       { name: 'Matlantis', desc: 'AI 소재 시뮬레이션' },
     ],
     listings: [],
-    private: { investors: ['Toyota'] },
+    private: { investors: ['Toyota', 'NTT', 'Fanuc', 'Hitachi', 'Mitsubishi Heavy Industries'] },
+    note: '2025년 11월 CTO였던 오카노하라 다이스케가 CEO로, 니시카와 도루는 회장으로',
+    sources: [
+      { title: '대표 변경 (Preferred Networks 공식)', url: 'https://www.preferred.jp/en/news/pr20251127' },
+      { title: '임원·주주 (Preferred Networks 공식)', url: 'https://www.preferred.jp/en/company/' },
+    ],
   },
 ];

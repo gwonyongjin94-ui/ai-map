@@ -821,6 +821,15 @@ a.news-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2p
 
 .note strong { color: var(--accent); flex-shrink: 0; }
 
+/* Reported but not confirmed by the company: fainter, dashed like the other estimates. */
+.note--reported { background: transparent; border: 1px dashed var(--border); color: var(--text-2); }
+.note--reported strong { color: var(--text-3); }
+
+.detail__sources { margin-top: 10px; font-size: 12px; line-height: 1.6; color: var(--text-3); }
+.detail__sources ul { margin: 2px 0 0; padding: 0; list-style: none; }
+.detail__sources a { color: var(--accent); text-decoration: none; }
+.detail__sources a:hover { text-decoration: underline; }
+
 .section {
   margin-top: 22px;
 }

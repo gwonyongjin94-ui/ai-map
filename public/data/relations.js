@@ -34,7 +34,7 @@ window.AI_RELATIONS = [
   // ───────── 투자 (투자자 → 투자받은 기업) ─────────
   { from: 'microsoft', to: 'openai', type: 'invest', label: '주요 주주 (약 27%)', since: '2019', detail: '2019년부터 130억 달러 이상을 투자했고, 2025년 10월 구조 개편 뒤 OpenAI 지분 약 27%를 보유한다.' },
   { from: 'softbank', to: 'openai', type: 'invest', label: '400억 + 300억 달러 투자', since: '2025', detail: '2025년 400억 달러 라운드를 주도했고, 2026년 1,220억 달러 라운드에 300억 달러를 더 넣었다.', source: OPENAI_ROUND_2026 },
-  { from: 'amazon', to: 'openai', type: 'invest', label: '500억 달러 투자', since: '2026-02', detail: '2026년 2월 OpenAI의 1,100억 달러(최종 1,220억 달러) 라운드를 500억 달러로 주도했다.', source: OPENAI_ROUND_2026 },
+  { from: 'amazon', to: 'openai', type: 'invest', label: '최대 500억 달러 투자', since: '2026-02', detail: '2026년 2월 OpenAI의 1,100억 달러(최종 1,220억 달러) 라운드에 최대 500억 달러를 넣기로 했다.', source: OPENAI_ROUND_2026 },
   { from: 'nvidia', to: 'openai', type: 'invest', label: '300억 달러 투자', since: '2026-02', detail: '2025년에 밝힌 최대 1,000억 달러 투자 구상은 무산됐고, 대신 2026년 라운드에 300억 달러를 투자했다.', source: OPENAI_ROUND_2026 },
   { from: 'openai', to: 'cursor', type: 'invest', label: '초기 투자', since: '2023', detail: 'OpenAI 스타트업 펀드가 2023년 Anysphere(커서)의 시드 투자를 주도했다.' },
   { from: 'amazon', to: 'anthropic', type: 'invest', label: '80억 달러 투자', since: '2023', detail: '2023~2024년 총 80억 달러를 투자한 주요 주주다.' },
@@ -44,12 +44,14 @@ window.AI_RELATIONS = [
   { from: 'salesforce', to: 'anthropic', type: 'invest', label: '투자', since: '2023', detail: 'Salesforce Ventures가 2023년 투자했다.' },
   { from: 'tsmc', to: 'anthropic', type: 'invest', label: '5억 달러 투자 (약 0.03%)', since: '2026-11', detail: '2026년 11월 앤트로픽 상장 때 공모가(주당 83달러)로 약 602만 주를 샀다. 단순 지분 투자라고 밝혔다.', source: { title: 'TSMC acquires 0.03% stake in Anthropic for US$500 million (Focus Taiwan)', url: 'https://focustaiwan.tw/business/202611190023' } },
   { from: 'meta', to: 'scale-ai', type: 'invest', label: '지분 49% (143억 달러)', since: '2025-06', detail: '2025년 6월 143억 달러에 지분 49%를 사들였다.' },
-  { from: 'asml', to: 'mistral', type: 'invest', label: '최대 주주 (13억 유로)', since: '2025-09', detail: '2025년 9월 시리즈 C를 주도하며 약 11% 지분의 최대 주주가 됐다.' },
+  { from: 'asml', to: 'mistral', type: 'invest', label: '주요 주주 (약 11%)', since: '2025-09', detail: '2025년 9월 시리즈 C를 13억 유로로 주도했고, 2026년 9월 시리즈 D에도 4억 유로를 넣어 약 11% 지분을 유지했다.', source: { title: 'ASML maintains stake in Mistral with 400 million (Techzine)', url: 'https://www.techzine.eu/news/applications/144205/asml-maintains-stake-in-mistral-with-400-million/' } },
+  { from: 'samsung', to: 'mistral', type: 'invest', label: '시리즈 D 주도', since: '2026-09', detail: '2026년 9월 30억 유로 규모 시리즈 D를 이끌었다. 삼성전자가 넣은 금액은 공개되지 않았다.', source: { title: 'Mistral raises €3B as sovereign AI becomes big business (TechCrunch)', url: 'https://techcrunch.com/2026/09/08/mistral-raises-e3b-as-sovereign-ai-becomes-big-business/' } },
   { from: 'nvidia', to: 'mistral', type: 'invest', label: '투자', since: '2024', detail: '여러 투자 라운드에 참여했다.' },
   { from: 'microsoft', to: 'mistral', type: 'invest', label: '1,500만 유로 투자', since: '2024-02', detail: '2024년 소규모 지분 투자와 함께 Azure에서 Mistral 모델을 제공하는 제휴를 맺었다.' },
   { from: 'alibaba', to: 'moonshot', type: 'invest', label: '주요 주주', since: '2024', detail: '2024년 대규모 투자로 주요 주주가 됐다.' },
   { from: 'tencent', to: 'moonshot', type: 'invest', label: '투자', since: '2024', detail: '2024년 투자 라운드에 참여했다.' },
   { from: 'alibaba', to: 'zhipu', type: 'invest', label: '투자', since: '2023', detail: '상장 전 투자 라운드에 참여했다.' },
+  { from: 'tencent', to: 'deepseek', type: 'invest', label: '투자 (첫 외부 라운드)', since: '2026', detail: '2026년 딥시크가 처음 받은 외부 투자(약 500억 위안)에 참여했다.', source: { title: 'DeepSeek Reaches $52 Billion Valuation in Round Backed by Tencent, CATL (Caixin Global)', url: 'https://www.caixinglobal.com/2026-07-17/deepseek-reaches-52-billion-valuation-in-round-backed-by-tencent-catl-102465358.html' } },
   { from: 'tencent', to: 'zhipu', type: 'invest', label: '투자', since: '2023', detail: '상장 전 투자 라운드에 참여했다.' },
   { from: 'alibaba', to: 'minimax', type: 'invest', label: '투자', since: '2024', detail: '2024년 6억 달러 투자 라운드를 주도했다.' },
   { from: 'tencent', to: 'minimax', type: 'invest', label: '투자', since: '2023', detail: '초기 투자사다.' },
@@ -63,7 +65,7 @@ window.AI_RELATIONS = [
   { from: 'nvidia', to: 'databricks', type: 'invest', label: '투자', since: '2023', detail: '2023년부터 투자 라운드에 참여했다.' },
   { from: 'nvidia', to: 'spacex-xai', type: 'invest', label: '투자 (xAI 시절)', since: '2024', detail: 'SpaceX에 합병되기 전 xAI의 투자 라운드에 참여했다.' },
   { from: 'alphabet', to: 'ssi', type: 'invest', label: '투자·TPU 공급', since: '2025-04', detail: '2025년 4월 투자했고, SSI는 연구에 구글 TPU를 쓴다.' },
-  { from: 'nvidia', to: 'ssi', type: 'invest', label: '투자', since: '2025-04', detail: '2025년 4월 투자 라운드에 참여했다.' },
+  { from: 'nvidia', to: 'ssi', type: 'invest', label: '투자·장기 파트너십', since: '2025-04', detail: '2025년 4월 투자 라운드에 참여했고, 2026년 7월 장기 파트너십을 맺으며 추가로 투자했다 (금액 비공개).', source: { title: "Ilya Sutskever's Safe Superintelligence partners with Nvidia (TechCrunch)", url: 'https://techcrunch.com/2026/07/27/ilya-sutskevers-safe-superintelligence-partners-with-nvidia-to-scale-its-ai-research/' } },
   { from: 'nvidia', to: 'thinking-machines', type: 'invest', label: '투자', since: '2025-07', detail: '2025년 20억 달러 시드 라운드에 참여했다.', source: TML_SEED },
   { from: 'amd', to: 'thinking-machines', type: 'invest', label: '투자', since: '2025-07', detail: 'AMD 벤처스가 2025년 시드 라운드에 참여했다.', source: TML_SEED },
   { from: 'microsoft', to: 'g42', type: 'invest', label: '15억 달러 투자', since: '2024-04', detail: '2024년 지분 투자와 함께 Azure 기반 협력을 맺었다.' },
@@ -78,7 +80,7 @@ window.AI_RELATIONS = [
   // ───────── 인수·자회사 (모회사 → 자회사) ─────────
   { from: 'alphabet', to: 'google-deepmind', type: 'own', label: '자회사 (2014년 인수)', since: '2014', detail: '2014년 딥마인드를 인수했고, 2023년 구글 브레인과 합쳐 구글 딥마인드가 됐다.' },
   { from: 'softbank', to: 'arm', type: 'own', label: '모회사 (약 90%)', since: '2016', detail: '2016년 320억 달러에 인수했고, 2023년 재상장 뒤에도 약 90%를 보유한다.' },
-  { from: 'spacex-xai', to: 'cursor', type: 'own', label: '자회사 (2026년 인수)', since: '2026-06', detail: '2026년 6월 600억 달러(전액 주식) 인수를 발표하고 8월 마무리했다.', source: { title: 'SpaceX to acquire the AI coding startup Cursor for $60 billion (CNBC)', url: 'https://www.cnbc.com/2026/06/16/spacex-spcx-cursor-acquisition-ipo.html' } },
+  { from: 'spacex-xai', to: 'cursor', type: 'own', label: '자회사 (2026년 인수)', since: '2026-06', detail: '2026년 6월 600억 달러(전액 주식) 인수를 발표하고 8월 마무리했다. 11월 30일 앱 이름이 Grok Build로 바뀌었다.', source: { title: 'SpaceX to acquire the AI coding startup Cursor for $60 billion (CNBC)', url: 'https://www.cnbc.com/2026/06/16/spacex-spcx-cursor-acquisition-ipo.html' } },
 
   // ───────── 반도체·장비 공급 (공급사 → 고객) ─────────
   { from: 'tsmc', to: 'nvidia', type: 'supply', label: 'GPU 위탁생산', detail: '엔비디아 AI GPU를 생산하고 CoWoS 첨단 패키징을 맡는다.' },

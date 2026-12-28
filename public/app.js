@@ -626,6 +626,13 @@
     scroll.scrollTop = Math.min(scroll.scrollTop, head.offsetTop + head.offsetHeight);
   }
 
+  // The pages the last review was checked against.
+  function companySourcesHTML(c) {
+    if (!c.sources || !c.sources.length) return '';
+    const links = c.sources.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)} ↗</a></li>`).join('');
+    return `<div class="detail__sources"><span>근거 · ${esc(DATA_AS_OF)} 점검</span><ul>${links}</ul></div>`;
+  }
+
   function renderDetail(c) {
     const place = `${flag(c.country)} ${esc(c.city)}, ${esc(countryName(c.country))}`;
     const founded = typeof c.founded === 'number' ? `${c.founded}년` : esc(c.founded);
@@ -662,6 +669,8 @@
         <div class="tabpanel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-panel="overview"${tab === 'overview' ? '' : ' hidden'}>
           <p class="detail__summary">${esc(c.summary)}</p>
           ${c.note ? `<div class="note"><strong>최근</strong><span>${esc(c.note)}</span></div>` : ''}
+          ${c.reported ? `<div class="note note--reported" title="아직 회사가 확정하지 않은 보도·전망이에요"><strong>보도</strong><span>${esc(c.reported)}</span></div>` : ''}
+          ${companySourcesHTML(c)}
           <div class="news-teaser-slot"></div>
           ${briefingMentionsHTML(c)}
 
