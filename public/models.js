@@ -123,6 +123,7 @@
             <div>
               <h2 class="card__title" data-ref="listTitle">모델 목록</h2>
               <p class="card__desc">최신순 · 회사 로고를 누르면 지도에서 열려요 · 출처가 없는 항목은 2025년 상반기 이전 공식 발표 기준</p>
+              <p class="card__desc">오른쪽 점수는 Epoch AI의 종합 능력 지수예요. 여러 시험을 묶은 추정치라 흐리게 보이고, 지수가 없는 모델은 시험 점수를 보여줘요. 누르면 다른 모델과 비교할 수 있어요.</p>
             </div>
           </div>
           <div data-ref="list"></div>
@@ -287,6 +288,13 @@
       date.className = 'viz-tooltip__line';
       date.textContent = fmtLong(m.date);
       tip.append(title, row, date);
+      const score = window.AIMapBench.rowScore(m);
+      if (score) {
+        const line = document.createElement('div');
+        line.className = 'viz-tooltip__line';
+        line.textContent = score.text;
+        tip.append(line);
+      }
     });
   }
 
@@ -296,6 +304,7 @@
     const source = m.source
       ? ` · <a href="${esc(m.source.url)}" target="_blank" rel="noopener noreferrer" title="${esc(m.source.title)}">출처 ↗</a>`
       : '';
+    const score = window.AIMapBench.rowScore(m);
     return `
       <li class="ml-item" data-key="${esc(m.key)}">
         <time class="ml-item__date" datetime="${esc(m.date)}">${fmtShort(m.date)}</time>
@@ -306,8 +315,9 @@
             <span class="kind-tag kind-${m.kind}"><span class="kind-dot" aria-hidden="true"></span>${esc(KINDS[m.kind].label)}</span>
             ${m.open ? '<span class="ml-flag">오픈 웨이트</span>' : ''}
             ${m.major ? '<span class="ml-flag ml-flag--major">주요 출시</span>' : ''}
+            ${score ? score.html : ''}
           </div>
-          <div class="ml-item__meta"><button type="button" class="ml-company" data-company="${esc(m.company)}">${esc(A.shortName(m.c))}</button>${source}</div>
+          <div class="ml-item__meta"><button type="button" class="ml-company" data-company="${esc(m.company)}">${esc(A.shortName(m.c))}</button>${source}${score && score.other ? ` · 점수는 ${esc(score.other)} 기준` : ''}</div>
           <p class="ml-item__desc">${esc(m.desc)}</p>
         </div>
       </li>`;
@@ -364,7 +374,7 @@
   // ───────── Events ─────────
   function bind() {
     els.root.addEventListener('click', (e) => {
-      const t = e.target.closest('[data-kind], [data-open], [data-company]');
+      const t = e.target.closest('[data-kind], [data-open], [data-company], [data-score]');
       if (!t) return;
       if (t.dataset.kind) {
         const kind = t.dataset.kind;
@@ -374,6 +384,9 @@
         else state.kinds.add(kind);
         syncControls();
         render();
+      } else if ('score' in t.dataset) {
+        const key = t.closest('.ml-item').dataset.key;
+        A.openModelScore(models.find((m) => m.key === key));
       } else if (t.dataset.open) {
         A.openCompany(t.dataset.open);
       } else if (t.dataset.company) {

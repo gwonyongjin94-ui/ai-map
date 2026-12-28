@@ -35,11 +35,14 @@
     query: '',
     showAll: false,
     marked: '', // company whose row stands out, when opened from its detail panel
+    markedModels: new Set(), // or models, when opened from their row on the release timeline
+    markedLabel: '', // that row's name
   };
 
   let A = null; // window.AIMap
   let els = null;
   let models = null;
+  let byName = null; // nameKey → model
   const lagging = new Map(); // test id → release date of its newest model, for tests that fell behind
   let points = []; // drawn dots with positions, for hover
   let hot = null;
@@ -80,6 +83,7 @@
         t: m.date ? toTime(m.date) : null,
       };
     });
+    byName = new Map(models.map((m) => [nameKey(m.name), m]));
     const asOf = toTime(window.AI_BENCH_AS_OF);
     for (const mt of METRICS) {
       const newest = models.filter((m) => m.s[mt.id] && m.date).reduce((a, m) => (m.date > a ? m.date : a), '');
@@ -176,6 +180,21 @@
     return state.bestPerCo && !state.company ? onePerGroup(sorted) : sorted;
   }
 
+  // ───────── Marked rows ─────────
+  const isMarked = (m) => (m.c && m.c.id === state.marked) || state.markedModels.has(m.id);
+
+  // The ranking opens at the top 15 — unless the models picked on the timeline are further down.
+  function resetShowAll() {
+    state.showAll = state.markedModels.size > 0 && ranking(scored()).findIndex(isMarked) >= TOP_N;
+  }
+
+  function markedNote(rank) {
+    if (!state.markedModels.size) return '';
+    if (rank.some(isMarked)) return ` · 색칠한 줄이 타임라인에서 고른 모델: ${state.markedLabel}`;
+    const tested = models.some((m) => state.markedModels.has(m.id) && m.s[state.metric]);
+    return ` · 타임라인에서 고른 모델은 ${tested ? '지금 조건에서 보이지 않아요' : '이 시험 점수가 없어요'}: ${state.markedLabel}`;
+  }
+
   // ───────── Formatting ─────────
   function fmtValue(mt, v) {
     return mt.kind === 'index' ? String(Math.round(v)) : `${(v * 100).toFixed(1)}%`;
@@ -266,7 +285,7 @@
           <div class="card__head">
             <div>
               <h2 class="card__title">최고 기록은 어떻게 올라왔나요?</h2>
-              <p class="card__desc">점 하나가 모델 하나 · 선은 그때까지의 최고 기록 · 점에 올리면 모델 이름</p>
+              <p class="card__desc">점 하나가 모델 하나 · 선은 그때까지의 최고 기록 · 점에 올리면 모델 이름<span data-ref="chartMarked" hidden> · 굵은 테두리가 고른 모델</span></p>
             </div>
             <div class="ml-legend" aria-hidden="true">
               <span><span class="bn-key bn-key--muted"></span>비공개 가중치</span>
@@ -356,7 +375,7 @@
     const setting = settingText(s);
     const fav = m.c && A.favorites.has(m.c.id) ? '<span class="fav-mark" title="관심 기업">★</span>' : '';
     return `
-      <li class="bn-row${m.open ? ' is-open' : ''}${m.c && m.c.id === state.marked ? ' is-marked' : ''}">
+      <li class="bn-row${m.open ? ' is-open' : ''}${isMarked(m) ? ' is-marked' : ''}">
         <span class="bn-rank">${i + 1}</span>
         ${logoHTML(m)}
         <div class="bn-name">
@@ -382,7 +401,7 @@
     const mt = metric();
     const company = state.company && A.byId.get(state.company);
     els.rankTitle.textContent = company ? `${A.shortName(company)} 모델 순위` : state.bestPerCo ? '회사별 최고 모델 순위' : '모델 순위';
-    els.rankDesc.textContent = `${mt.nameKo} 점수가 높은 순 · 로고를 누르면 지도에서 열려요`;
+    els.rankDesc.textContent = `${mt.nameKo} 점수가 높은 순 · 로고를 누르면 지도에서 열려요${markedNote(rank)}`;
     if (!rank.length) {
       els.rank.innerHTML = state.favOnly && !A.favorites.list().length
         ? '<p class="chart-empty">아직 관심 기업이 없어요. 기업에 별표(☆)를 달면 그 기업 모델만 골라 볼 수 있어요.</p>'
@@ -419,6 +438,7 @@
     hot = null;
     points = [];
     const dated = list.filter((m) => m.t);
+    els.chartMarked.hidden = !dated.some((m) => state.markedModels.has(m.id));
     if (dated.length < 2) {
       els.chart.innerHTML = '<p class="chart-empty">흐름을 그릴 만큼 모델이 없어요.</p>';
       return;
@@ -452,7 +472,7 @@
       const t = Date.UTC(yr, 0, 1);
       if (t < start) continue;
       parts.push(`<line class="bn-year" x1="${x(t).toFixed(1)}" x2="${x(t).toFixed(1)}" y1="${PAD.t}" y2="${H - PAD.b}"/>`);
-      parts.push(`<text class="bn-axis-text" x="${(x(t) + 4).toFixed(1)}" y="${H - PAD.b + 18}">${yr}</text>`);
+      if (x(t) + 34 < W) parts.push(`<text class="bn-axis-text" x="${(x(t) + 4).toFixed(1)}" y="${H - PAD.b + 18}">${yr}</text>`);
     }
     // Reference levels (guessing, people) as labeled dashed lines.
     for (const r of [mt.random != null ? { v: mt.random, label: `찍기 ${Math.round(mt.random * 100)}%` } : null, mt.human ? { v: mt.human.value, label: `${mt.human.label} ${(mt.human.value * 100).toFixed(1).replace(/\.0$/, '')}%` } : null]) {
@@ -478,12 +498,14 @@
       lines.push({ last, cls, label });
     }
 
-    // Dots: older first so newer ones sit on top.
+    // Dots: older first so newer ones sit on top, and picked models above everything, labels too.
     const dots = [];
+    const pickedDots = [];
+    const picked = (m) => state.markedModels.has(m.id);
     for (const m of [...dated].sort((a, b) => a.t - b.t)) {
       const cx = x(m.t);
       const cy = y(m.s[id].v);
-      dots.push(`<circle class="bn-pt${m.open ? ' is-open' : ''}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.5" data-id="${esc(m.id)}"/>`);
+      (picked(m) ? pickedDots : dots).push(`<circle class="bn-pt${m.open ? ' is-open' : ''}${picked(m) ? ' is-marked' : ''}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${picked(m) ? 6.5 : 4.5}" data-id="${esc(m.id)}"/>`);
       points.push({ m, cx, cy });
     }
 
@@ -496,7 +518,9 @@
       const ly = Math.max(PAD.t + 10, y(l.last.s[id].v) - 8, prevY + 14);
       prevY = ly;
       const text = `${l.label}: ${l.last.name}`;
-      labels.push(`<text class="bn-record-label ${l.cls}" x="${(W - PAD.r).toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="end">${esc(text)}</text>`);
+      // A picked dot this close to the right end would sit on the label's last letters.
+      const lx = Math.min(W - PAD.r, ...points.filter((p) => picked(p.m) && Math.abs(p.cy - ly + 4) < 14 && p.cx > W - 120).map((p) => p.cx - 12));
+      labels.push(`<text class="bn-record-label ${l.cls}" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="end">${esc(text)}</text>`);
     }
 
     els.chart.innerHTML = `
@@ -505,6 +529,7 @@
         ${lines.filter((l) => typeof l === 'string').join('')}
         ${dots.join('')}
         ${labels.join('')}
+        ${pickedDots.join('')}
       </svg>`;
   }
 
@@ -595,7 +620,7 @@
       if (!t) return;
       if (t.dataset.metric) {
         state.metric = t.dataset.metric;
-        state.showAll = false;
+        resetShowAll();
         A.storageSet('aimap-bench-metric', state.metric);
         syncControls();
         render();
@@ -612,7 +637,7 @@
       else if (e.target === els.favOnly) state.favOnly = els.favOnly.checked;
       else if (e.target === els.company) state.company = els.company.value;
       else return;
-      state.showAll = false;
+      resetShowAll();
       syncControls();
       render();
     });
@@ -695,9 +720,10 @@
   function unscoredModels(companyId) {
     const mine = models.filter((m) => m.c && m.c.id === companyId);
     // Models whose scores are out at Epoch, just not on this page yet, get their own note.
-    const names = new Set([...mine, ...newAtEpoch(companyId)].map((m) => nameKey(m.name)));
+    const coming = new Set(newAtEpoch(companyId).map((m) => nameKey(m.name)));
+    const known = (row) => scoredAs(row).length > 0 || [row.name, ...(row.bench || [])].some((n) => coming.has(nameKey(n)));
     const newest = mine.reduce((a, m) => ((m.date || '') > a ? m.date : a), '');
-    return A.modelsOf(companyId).filter((m) => m.kind === 'text' && m.date > newest.slice(0, m.date.length) && !names.has(nameKey(m.name)));
+    return A.modelsOf(companyId).filter((m) => m.kind === 'text' && m.date > newest.slice(0, m.date.length) && !known(m));
   }
 
   function newAtEpoch(companyId) {
@@ -752,6 +778,42 @@
       </section>`;
   }
 
+  // ───────── Release timeline (used by models.js) ─────────
+  // The scored models a timeline row stands for: those it names in `bench` (several sizes in one
+  // row, or another spelling), else the one with its own name.
+  function scoredAs(row) {
+    load();
+    if (row.bench) return row.bench.map((n) => byName.get(nameKey(n))).filter(Boolean);
+    const m = byName.get(nameKey(row.name));
+    return m && m.company === row.company ? [m] : [];
+  }
+
+  // Its headline score: the first test with one (the overall index if there is one), best model.
+  function headline(row) {
+    const list = scoredAs(row);
+    for (const mt of METRICS) {
+      const m = byScore(list.filter((x) => x.s[mt.id]), mt.id)[0];
+      if (m) return { mt, m, s: m.s[mt.id] };
+    }
+    return null;
+  }
+
+  // `other`: the scored model's name when the row goes by another one.
+  function rowScore(row) {
+    const h = headline(row);
+    if (!h) return null;
+    const { mt, m, s } = h;
+    const esc = A.esc;
+    const range = s.lo != null ? `${intervalName(mt)} ${fmtValue(mt, s.lo)}~${fmtValue(mt, s.hi)}` : '오차 범위 공개 안 됨';
+    const other = nameKey(m.name) === nameKey(row.name) ? '' : m.name;
+    const text = `${mt.nameKo} ${said(mt, s.v)}${mt.basis === 'est' ? ' (추정)' : ''}`;
+    return {
+      other,
+      text,
+      html: `<button type="button" class="ml-score${mt.basis === 'est' ? ' is-est' : ''}" data-score title="${esc(`${other ? `${other} · ` : ''}${text} · ${range}`)}" aria-label="${esc(`${m.name} ${text}. 성능 비교에서 보기`)}">${esc(mt.chip)} <b>${said(mt, s.v)}</b><span aria-hidden="true">→</span></button>`,
+    };
+  }
+
   function ensure() {
     if (els) return;
     load();
@@ -764,6 +826,12 @@
   }
 
   loadStatus(); // early, so a company's detail panel can mention it too
+
+  function clearMarks() {
+    state.marked = '';
+    state.markedModels = new Set();
+    state.markedLabel = '';
+  }
 
   // ───────── Public API (used by app.js) ─────────
   window.AIMapBench = {
@@ -779,7 +847,7 @@
       scrollTo = '';
     },
     hide() {
-      state.marked = '';
+      clearMarks();
       if (els) els.root.hidden = true;
       if (A) A.hideTooltip();
     },
@@ -789,6 +857,7 @@
     },
     teaserHTML,
     sectionHTML,
+    rowScore,
     // From a company's detail panel, before the page is shown. With a test: its ranking, one model
     // per company, this company's row marked. Without: this company's models only.
     focusCompany(id, metricId) {
@@ -799,9 +868,26 @@
       state.openOnly = false;
       state.favOnly = false;
       state.company = metricId ? '' : id;
+      clearMarks();
       state.marked = metricId ? id : '';
       state.showAll = Boolean(metricId && mine && mine.rank > TOP_N);
       scrollTo = metricId ? 'marked' : 'top';
+    },
+    // From a row of the release timeline: every model ranked on its headline test, that row's marked.
+    focusRow(row) {
+      ensure();
+      const h = headline(row);
+      if (!h) return;
+      state.metric = h.mt.id;
+      state.bestPerCo = false;
+      state.openOnly = false;
+      state.favOnly = false;
+      state.company = '';
+      clearMarks();
+      state.markedModels = new Set(scoredAs(row).map((m) => m.id));
+      state.markedLabel = row.name;
+      resetShowAll();
+      scrollTo = 'marked';
     },
   };
 })();

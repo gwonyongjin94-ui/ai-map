@@ -1293,13 +1293,15 @@
   }
 
   // A test's ranking with this company marked, or (no test) this company's models only.
-  function openBench(id, metric) {
+  const openBench = (id, metric) => showBench((bench) => bench.focusCompany(id, metric));
+
+  function showBench(focus) {
     if (state.query) {
       // A leftover search would thin out the ranking and change everyone's place.
       els.search.value = '';
       els.search.dispatchEvent(new Event('input'));
     }
-    window.AIMapBench.focusCompany(id, metric);
+    focus(window.AIMapBench);
     setView('bench');
   }
 
@@ -1358,6 +1360,7 @@
     },
     openRelations: openRelationsGraph,
     openModels: openModelTimeline,
+    openModelScore: (row) => showBench((bench) => bench.focusRow(row)), // a row of the timeline
   };
 
   // ───────── Events ─────────

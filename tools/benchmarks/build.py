@@ -317,6 +317,14 @@ if CHECK_ZIP:
     print(json.dumps(compare_with_current(), ensure_ascii=False))
     sys.exit()
 
+# Rows of the release timeline name the scored models they stand for (models.js `bench`). If Epoch
+# renamed one, the row would quietly lose its score.
+with open(os.path.join(ROOT, 'public', 'data', 'models.js'), encoding='utf-8') as f:
+    for listed in re.findall(r"\bbench: \[([^\]]*)\]", f.read()):
+        for name in re.findall(r"'([^']+)'", listed):
+            if name_key(name) not in models:
+                log('  timeline bench name not found:', name)
+
 clean = lambda o: {k: v for k, v in o.items() if v not in (None, '', [], {})}
 public_metrics = [clean({k: v for k, v in spec.items() if k not in ('file', 'col', 'se', 'setting', 'tool')}) for spec in METRICS]
 
