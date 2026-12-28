@@ -2027,6 +2027,14 @@ body.admin-page {
 .flash--ok { background: color-mix(in srgb, var(--cat-infra) 14%, transparent); }
 .flash--error { background: color-mix(in srgb, var(--up) 12%, transparent); }
 
+.bench-new { margin-top: 10px; font-size: 13.5px; }
+.bench-new summary { cursor: pointer; font-weight: 650; }
+.bench-new ul { margin: 6px 0 0; padding-left: 18px; line-height: 1.7; }
+.bench-how { margin: 14px 0 0; font-size: 13px; line-height: 1.6; color: var(--text-2); }
+.bench-cmd { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.bench-cmd code { flex: 1; min-width: 0; overflow-x: auto; padding: 9px 12px; border-radius: 10px; background: var(--surface-2); font-size: 12.5px; white-space: nowrap; }
+.bench-cmd .btn { flex-shrink: 0; }
+
 .admin-tabs { justify-self: start; }
 .admin-tabs button { display: inline-flex; align-items: center; gap: 6px; }
 .watch-list { display: grid; gap: 12px; }
@@ -2689,6 +2697,14 @@ a.site-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1p
 .sub-tabs a { padding: 5px 12px; border-radius: 8px; color: var(--text-2); font-size: 13px; font-weight: 600; text-decoration: none; }
 .sub-tabs a:hover { color: var(--text); }
 .sub-tabs a[aria-current='page'] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+
+/* Epoch has newer scores than the page (or nobody could check) */
+.bn-fresh { padding: 12px 16px; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border)); border-radius: 12px; background: var(--accent-soft); font-size: 13.5px; line-height: 1.6; }
+.bn-fresh[hidden] { display: none; }
+.bn-fresh p { margin: 2px 0 0; color: var(--text-2); }
+.bn-fresh a { color: var(--accent); font-weight: 650; text-decoration: none; white-space: nowrap; }
+.bn-fresh a:hover { text-decoration: underline; }
+.bn-fresh-ok { cursor: help; }
 
 .bn-explain__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 12px; }
 .bn-explain__en { margin-left: 4px; font-size: 13px; font-weight: 500; color: var(--text-3); }

@@ -4,6 +4,7 @@
 //   /api/briefing              AI briefing: today's stories grouped and summarized by Claude
 //   /api/archive?week=…        briefing archive by week, with a weekly recap
 //   /api/board                 comparison board: 1y series, returns, market cap for listed companies
+//   /api/bench-status          whether Epoch AI has newer test scores than the performance page shows
 //   /api/watch[/…]             data watch (admin, this machine only): review and apply data changes
 'use strict';
 
@@ -25,6 +26,7 @@ const { getCompanies } = require('./lib/companies');
 const briefing = require('./lib/briefing');
 const { getArchive } = require('./lib/archive');
 const { getBoard } = require('./lib/board');
+const benchcheck = require('./lib/benchcheck');
 const watch = require('./lib/watch');
 
 const PORT = Number(process.env.PORT) || 5173;
@@ -147,6 +149,7 @@ const API_ROUTES = {
   '/api/briefing': async (reqUrl, res) => sendJSON(res, 200, briefing.getBriefing()),
   '/api/archive': async (reqUrl, res) => sendJSON(res, 200, getArchive(reqUrl.searchParams.get('week'))),
   '/api/board': async (reqUrl, res) => sendJSON(res, 200, await getBoard()),
+  '/api/bench-status': async (reqUrl, res) => sendJSON(res, 200, benchcheck.getStatus()),
 };
 
 function serveStatic(reqUrl, res) {

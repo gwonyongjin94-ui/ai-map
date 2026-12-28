@@ -3,24 +3,32 @@
 #
 #   python3 tools/benchmarks/build.py            # uses tools/benchmarks/epoch/ if it is there
 #   python3 tools/benchmarks/build.py --refresh  # downloads it again (Epoch updates every few days)
+#   python3 tools/benchmarks/build.py --check benchmark_data.zip
+#                                                # writes nothing: prints, as JSON, what that zip would
+#                                                # change on screen (the server runs this, lib/benchcheck.js)
 #
 # Per model and test it keeps the best score across the settings Epoch ran (e.g. reasoning effort
 # "high" vs "max") and notes which one. Scores Epoch ran itself carry their standard error; the
 # composite index (ECI) carries its 90% interval.
-import csv, io, json, math, os, re, sys, urllib.request, zipfile
+import csv, io, json, math, os, re, sys, tempfile, urllib.request, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EPOCH_DIR = os.path.join(ROOT, 'tools', 'benchmarks', 'epoch')
 OUT = os.path.join(ROOT, 'public', 'data', 'benchmarks.js')
 ZIP_URL = 'https://epoch.ai/data/benchmark_data.zip'
 
+CHECK_ZIP = sys.argv[sys.argv.index('--check') + 1] if '--check' in sys.argv else None
+if CHECK_ZIP:
+    check_dir = tempfile.TemporaryDirectory(prefix='aimap-bench-')  # removed when the script ends
+    EPOCH_DIR = os.path.realpath(check_dir.name)
 
-def fetch_epoch(refresh):
-    if os.path.exists(os.path.join(EPOCH_DIR, 'model_metadata.csv')) and not refresh:
-        return
-    os.makedirs(EPOCH_DIR, exist_ok=True)
-    req = urllib.request.Request(ZIP_URL, headers={'User-Agent': 'AIMap/0.2 (data build)'})
-    data = urllib.request.urlopen(req, timeout=60).read()
+
+def log(*args):
+    # With --check, stdout carries only the JSON.
+    print(*args, file=sys.stderr if CHECK_ZIP else sys.stdout)
+
+
+def unpack(data):
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         for name in z.namelist():
             # flat CSVs plus the ECI folder; nothing outside EPOCH_DIR
@@ -32,7 +40,19 @@ def fetch_epoch(refresh):
                 f.write(z.read(name))
 
 
-fetch_epoch('--refresh' in sys.argv)
+def fetch_epoch(refresh):
+    if os.path.exists(os.path.join(EPOCH_DIR, 'model_metadata.csv')) and not refresh:
+        return
+    os.makedirs(EPOCH_DIR, exist_ok=True)
+    req = urllib.request.Request(ZIP_URL, headers={'User-Agent': 'AIMap/0.2 (data build)'})
+    unpack(urllib.request.urlopen(req, timeout=60).read())
+
+
+if CHECK_ZIP:
+    with open(CHECK_ZIP, 'rb') as f:
+        unpack(f.read())
+else:
+    fetch_epoch('--refresh' in sys.argv)
 
 
 def rows(name):
@@ -214,7 +234,7 @@ for m in models.values():
             m['access'] = None if is_open is None else 'Open weights' if is_open else 'API access'
             break
     else:
-        print('  maker unknown:', m['name'])
+        log('  maker unknown:', m['name'])
 
 
 def slug(s):
@@ -237,12 +257,65 @@ assert len(ids) == len(set(ids)), 'duplicate model ids'
 
 as_of = max(m['date'] for m in out if m['date'])
 stats = {spec['id']: sum(1 for m in out if spec['id'] in m['s']) for spec in METRICS}
-print(len(out), 'models; per test', stats, '; latest model', as_of)
+log(len(out), 'models; per test', stats, '; latest model', as_of)
 for kept, other in merged:
-    print('  merged:', repr(other), '→', repr(kept))
+    log('  merged:', repr(other), '→', repr(kept))
 for spec in METRICS:
     top = sorted((m for m in out if spec['id'] in m['s']), key=lambda m: -m['s'][spec['id']]['v'])[:3]
-    print(' ', spec['id'], [(m['name'], m['s'][spec['id']]['v']) for m in top])
+    log(' ', spec['id'], [(m['name'], m['s'][spec['id']]['v']) for m in top])
+
+
+
+# ───────── --check: what would change on screen ─────────
+def shown(metric_id, v):
+    # As the page rounds it: whole points for the index, 0.1% for the tests.
+    return round(v) if metric_id == 'eci' else round(v * 100, 1)
+
+
+def compare_with_current():
+    with open(OUT, encoding='utf-8') as f:
+        text = f.read()
+    as_of_built = re.search(r"^window\.AI_BENCH_AS_OF = '([\d-]+)';$", text, re.M).group(1)
+    current = json.loads(re.search(r'^window\.AI_BENCH_MODELS = (\[.*^\]);$', text, re.M | re.S).group(1))
+    before = {name_key(m['name']): m for m in current}
+    after = {name_key(m['name']): m for m in out}
+    new_models, new_scores, changed, eci_moved = [], [], [], 0
+    for key, m in after.items():
+        old = before.get(key)
+        if not old:
+            new_models.append({'name': m['name'], 'org': m['org'], 'company': m['company'], 'date': m['date'], 'tests': list(m['s'])})
+            continue
+        for test, rec in m['s'].items():
+            if test not in old['s']:
+                new_scores.append({'name': m['name'], 'company': m['company'], 'test': test})
+                continue
+            a, b = shown(test, old['s'][test]['v']), shown(test, rec['v'])
+            if a == b:
+                continue
+            # The index is re-estimated for every model whenever anything is added, so its small
+            # moves are only counted; a changed test score is a correction or a better run.
+            if test == 'eci':
+                eci_moved += 1
+            else:
+                changed.append({'name': m['name'], 'company': m['company'], 'test': test, 'from': a, 'to': b})
+    return {
+        'builtAsOf': as_of_built,
+        'models': len(out),
+        'newModels': new_models,  # newest first, like `out`
+        'newScores': new_scores,
+        'changedScores': changed,
+        'eciMoved': eci_moved,
+        'testNames': {spec['id']: spec['nameKo'] for spec in METRICS},
+        'removedModels': [m['name'] for key, m in before.items() if key not in after],
+    }
+
+
+if CHECK_ZIP:
+    # A test that lost all its scores means Epoch changed that file: say so instead of "no news".
+    empty = [i for i, n in stats.items() if not n]
+    assert not empty, 'no scores for ' + ', '.join(empty)
+    print(json.dumps(compare_with_current(), ensure_ascii=False))
+    sys.exit()
 
 clean = lambda o: {k: v for k, v in o.items() if v not in (None, '', [], {})}
 public_metrics = [clean({k: v for k, v in spec.items() if k not in ('file', 'col', 'se', 'setting', 'tool')}) for spec in METRICS]
@@ -263,4 +336,4 @@ with open(OUT, 'w', encoding='utf-8') as f:
     f.write(f"window.AI_BENCH_AS_OF = '{date.today().isoformat()}';\n")
     f.write('window.AI_BENCH_METRICS = ' + json.dumps(public_metrics, ensure_ascii=False, indent=2) + ';\n')
     f.write('window.AI_BENCH_MODELS = [\n' + ',\n'.join('  ' + json.dumps(clean(m), ensure_ascii=False) for m in out) + '\n];\n')
-print('wrote', OUT, os.path.getsize(OUT), 'bytes')
+log('wrote', OUT, os.path.getsize(OUT), 'bytes')

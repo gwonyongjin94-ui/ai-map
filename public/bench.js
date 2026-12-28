@@ -20,6 +20,10 @@
   const LAG_MS = 60 * DAY; // a test with no model from the last two months has fallen behind
   // Models people can't simply use; said next to their scores.
   const ACCESS = { 'Limited access': '일부 기관만 사용', Unreleased: '미출시' };
+  const STATUS_TTL_MS = 60 * 1000; // ask the server again after this long
+  const STATUS_RETRY_MS = 3000; // while the server is still comparing
+  const UNCHECKED_MS = 3 * DAY; // no successful check for this long: we don't know any more
+  const AGING_MS = 14 * DAY; // only then is not knowing worth a mention
   const SETTINGS = { max: '최대', xhigh: '매우 높음', high: '높음', medium: '중간', low: '낮음', minimal: '최소' };
 
   const state = {
@@ -41,6 +45,8 @@
   let hot = null;
   let resizeFrame = 0;
   let scrollTo = ''; // where the next show() scrolls: 'top' or 'marked'
+  let status = null; // last /api/bench-status response: does Epoch have newer scores than this page?
+  let statusAt = 0;
 
   // ───────── Data ─────────
   function toTime(date) {
@@ -82,6 +88,62 @@
   }
 
   const metric = () => METRIC.get(state.metric);
+
+  // ───────── Newer scores at Epoch? (lib/benchcheck.js) ─────────
+  async function loadStatus(tries = 10) {
+    if (Date.now() - statusAt < STATUS_TTL_MS) return;
+    statusAt = Date.now();
+    try {
+      const res = await fetch('api/bench-status');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      status = await res.json();
+      if (status.checking && status.behind == null && tries > 0) {
+        statusAt = 0;
+        setTimeout(() => loadStatus(tries - 1), STATUS_RETRY_MS);
+      }
+    } catch {
+      status = null; // no server behind the page: only the age of the data is known
+    }
+    if (els) renderFresh();
+  }
+
+  const nameKey = (name) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname); // where admin.html answers
+
+  function listNames(names, max = 3) {
+    return `${names.slice(0, max).join(', ')}${names.length > max ? ` 외 ${names.length - max}개` : ''}`;
+  }
+
+  // A line next to the data's date when it is up to date, a box when Epoch has moved on.
+  function renderFresh() {
+    const esc = A.esc;
+    const asOf = window.AI_BENCH_AS_OF || '';
+    const age = asOf ? Date.now() - toTime(asOf) : 0;
+    let line = '';
+    let box = '';
+    if (status && status.dataAsOf && status.dataAsOf !== asOf) {
+      box = '<strong>새로 받은 점수가 있어요</strong><p>페이지를 새로고침하면 보여요.</p>';
+    } else if (status && status.behind) {
+      const updated = status.newScores.length + status.changedScores.length;
+      const parts = [];
+      if (status.newModels.length) parts.push(`새 모델 ${status.newModels.length}개(${listNames(status.newModels.map((m) => m.name))})의 점수가 올라왔어요.`);
+      if (updated) parts.push(`${parts.length ? '이미 있는 모델도' : '이미 있는 모델의'} 점수 ${updated}개가 새로 나오거나 고쳐졌어요.`);
+      box = `<strong>Epoch AI에 새 점수가 나왔어요</strong>
+        <p>이 화면은 ${esc(fmtLong(asOf))} 자료예요. 그 뒤에 ${esc(parts.join(' '))} 지금 순위와 다를 수 있어요.${isLocal ? ' <a href="admin.html">새로 받는 방법 →</a>' : ''}</p>`;
+    } else if (status && status.behind === false && (Date.now() - status.checkedAt < UNCHECKED_MS || age <= AGING_MS)) {
+      line = ` · <span class="bn-fresh-ok" title="Epoch AI에 이 화면보다 새로운 점수가 있는지 서버가 자동으로 확인해요.">✓ 더 새로운 점수 없음 (${esc(fmtDay(status.checkedAt))} 확인)</span>`;
+    } else if (age > AGING_MS && !(status && status.checking)) {
+      box = `<strong>자료를 받은 지 ${Math.floor(age / DAY)}일 됐어요</strong><p>${status && status.checkedAt ? `${fmtDay(status.checkedAt)} 뒤로는` : '그동안'} Epoch AI에 새 점수가 나왔는지 확인하지 못했어요. 최신 모델이 빠져 있을 수 있어요.</p>`;
+    }
+    els.freshLine.innerHTML = line;
+    els.freshBox.innerHTML = box;
+    els.freshBox.hidden = !box;
+  }
+
+  function fmtDay(ms) {
+    const d = new Date(ms);
+    return `${d.getMonth() + 1}월 ${d.getDate()}일`;
+  }
 
   function matchesQuery(m) {
     const q = state.query;
@@ -171,8 +233,9 @@
         <header class="board__header">
           <nav class="sub-tabs" aria-label="모델 화면"><a href="#models">출시 타임라인</a><a href="#bench" aria-current="page">성능 비교</a></nav>
           <h1 class="board__title">AI 성능 비교</h1>
-          <p class="board__sub">Epoch AI가 모은 시험 점수로 모델 ${models.length}개의 실력을 비교해요 · 자료 ${esc(fmtLong(window.AI_BENCH_AS_OF || ''))} 기준</p>
+          <p class="board__sub">Epoch AI가 모은 시험 점수로 모델 ${models.length}개의 실력을 비교해요 · 자료 ${esc(fmtLong(window.AI_BENCH_AS_OF || ''))} 기준<span data-ref="freshLine"></span></p>
         </header>
+        <div class="bn-fresh" data-ref="freshBox" role="status" hidden></div>
         <div class="board__filters">
           <div class="chips" role="group" aria-label="시험 고르기" data-ref="metrics">
             ${METRICS.map((mt) => `<button type="button" class="chip" data-metric="${esc(mt.id)}" aria-pressed="false" title="${esc(`${mt.nameKo} · ${mt.name}`)}">${esc(mt.chip)}</button>`).join('')}
@@ -569,6 +632,9 @@
       cancelAnimationFrame(resizeFrame);
       resizeFrame = requestAnimationFrame(() => renderChart(scored()));
     });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !els.root.hidden) loadStatus();
+    });
     window.addEventListener('aimap:favorites', () => {
       if (!els.root.hidden) render();
     });
@@ -628,10 +694,14 @@
   // Language models on the timeline that came out after this company's newest scored model.
   function unscoredModels(companyId) {
     const mine = models.filter((m) => m.c && m.c.id === companyId);
-    const key = (name) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
-    const names = new Set(mine.map((m) => key(m.name)));
+    // Models whose scores are out at Epoch, just not on this page yet, get their own note.
+    const names = new Set([...mine, ...newAtEpoch(companyId)].map((m) => nameKey(m.name)));
     const newest = mine.reduce((a, m) => ((m.date || '') > a ? m.date : a), '');
-    return A.modelsOf(companyId).filter((m) => m.kind === 'text' && m.date > newest.slice(0, m.date.length) && !names.has(key(m.name)));
+    return A.modelsOf(companyId).filter((m) => m.kind === 'text' && m.date > newest.slice(0, m.date.length) && !names.has(nameKey(m.name)));
+  }
+
+  function newAtEpoch(companyId) {
+    return status && status.behind ? status.newModels.filter((m) => m.company === companyId) : [];
   }
 
   // Overview tab: the first test with a recent model (the overall index if there is one).
@@ -655,7 +725,9 @@
     const notes = [];
     const asOf = toTime(window.AI_BENCH_AS_OF);
     if (models.every((m) => !m.c || m.c.id !== companyId || (m.t && asOf - m.t > OLD_MS))) notes.push('점수가 있는 모델이 모두 1년 넘은 것이라 지금 실력과는 다를 수 있어요.');
-    if (unscored.length) notes.push(`더 최근에 나왔지만 아직 점수가 없는 모델: ${unscored.slice(0, 3).map((m) => m.name).join(', ')}${unscored.length > 3 ? ` 외 ${unscored.length - 3}개` : ''}`);
+    const fresh = newAtEpoch(companyId);
+    if (fresh.length) notes.push(`Epoch AI에 새 점수가 나왔어요: ${listNames(fresh.map((m) => m.name))}. 여기는 ${fmtLong(window.AI_BENCH_AS_OF)} 자료라 아직 없어요.`);
+    if (unscored.length) notes.push(`더 최근에 나왔지만 아직 점수가 없는 모델: ${listNames(unscored.map((m) => m.name))}`);
     const basisLines = Object.entries(BASIS)
       .map(([key, b]) => ({ b, tests: rows.filter((r) => r.mt.basis === key).map((r) => r.mt.nameKo) }))
       .filter((l) => l.tests.length)
@@ -687,13 +759,17 @@
     const saved = A.storageGet('aimap-bench-metric');
     if (saved && METRIC.has(saved)) state.metric = saved;
     renderShell();
+    renderFresh();
     bind();
   }
+
+  loadStatus(); // early, so a company's detail panel can mention it too
 
   // ───────── Public API (used by app.js) ─────────
   window.AIMapBench = {
     show() {
       ensure();
+      loadStatus();
       els.root.hidden = false;
       syncControls();
       render();

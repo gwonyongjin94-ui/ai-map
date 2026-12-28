@@ -6,6 +6,7 @@
 
   const POLL_MS = 3000;
   const CHECK_LABELS = {
+    bench: '성능 점수 (Epoch AI)',
     wikidata: 'CEO 변동 (Wikidata)',
     listing: '신규 상장 (Yahoo)',
     quotes: '종목 상태 (Yahoo)',
@@ -54,6 +55,12 @@
     return new Date(ms).toLocaleDateString('ko-KR', { month: 'short', day: 'numeric' });
   }
 
+  // '2026-11-02' → '2026년 11월 2일' (a month-only date stays a month)
+  function fmtYmd(date) {
+    const [y, m, d] = date.split('-').map(Number);
+    return `${y}년${m ? ` ${m}월` : ''}${d ? ` ${d}일` : ''}`;
+  }
+
   function record(id) {
     return (data && data.records[id]) || byId.get(id) || { name: id, nameKo: id, category: 'app' };
   }
@@ -93,6 +100,8 @@
     return json;
   }
 
+  const isBusy = () => Boolean(data && (data.running || data.bench.checking));
+
   async function refresh() {
     clearTimeout(pollTimer);
     try {
@@ -101,7 +110,7 @@
       flash = { kind: 'error', text: `점검 상태를 불러오지 못했어요: ${err.message}` };
     }
     render();
-    if (data && data.running) pollTimer = setTimeout(refresh, POLL_MS);
+    if (isBusy()) pollTimer = setTimeout(refresh, POLL_MS);
   }
 
   async function act(action, body, okText) {
@@ -112,7 +121,7 @@
       flash = { kind: 'error', text: err.message };
     }
     render();
-    if (data && data.running) pollTimer = setTimeout(refresh, POLL_MS);
+    if (isBusy()) pollTimer = setTimeout(refresh, POLL_MS);
   }
 
   // ───────── Forms ─────────
@@ -176,7 +185,7 @@
     const last = data.lastRun;
     const checks = last ? last.checks : {};
     const items = Object.entries(CHECK_LABELS).map(([key, label]) => {
-      const c = checks[key];
+      const c = key === 'bench' ? benchCheck(checks.bench) : checks[key];
       const cls = !c ? 'is-idle' : c.ok === true ? 'is-ok' : c.ok === false ? 'is-error' : 'is-skip';
       const icon = !c ? '–' : c.ok === true ? '✓' : c.ok === false ? '!' : '–';
       return `<li class="check ${cls}"><span class="check__icon" aria-hidden="true">${icon}</span><span><strong>${label}</strong><span class="check__msg">${esc(c ? c.message : '아직 실행 전')}</span></span></li>`;
@@ -195,6 +204,39 @@
         </div>
         <ul class="check-list">${items}</ul>
         ${data.aiEnabled ? '' : '<p class="watch-hint">.env에 ANTHROPIC_API_KEY를 넣으면 Claude가 뉴스 신호를 읽고 변경 제안으로 바꿔 줘요.</p>'}
+      </section>`;
+  }
+
+  // The score check answers for the data as it is now, not as of the last run: refreshing the
+  // scores clears it. "새 점수 있음" is not an error, so it gets the plain mark.
+  function benchCheck(last) {
+    const b = data.bench;
+    if (b.checking && b.behind == null) return { ok: null, message: '비교하는 중…' };
+    if (b.error) return { ok: false, message: b.error.message };
+    if (b.behind == null) return last;
+    return { ok: b.behind ? null : true, message: `${b.summary} (${fmtDate(b.checkedAt)} 확인)` };
+  }
+
+  function benchHTML() {
+    const b = data.bench;
+    if (!b.behind) return '';
+    const test = (id) => esc(b.testNames[id] || id);
+    const fmtScore = (id, v) => (id === 'eci' ? `${v}점` : `${v.toFixed(1)}%`);
+    const owner = (m) => (byId.has(m.company) ? byId.get(m.company).nameKo : m.org || '만든 곳 미상');
+    const models = b.newModels.map((m) => `<li><strong>${esc(m.name)}</strong> <span class="muted">${esc(owner(m))}${m.date ? ` · ${fmtYmd(m.date)} 출시` : ''} · ${m.tests.map(test).join(', ')}</span></li>`);
+    const scores = [
+      ...b.newScores.map((s) => `<li><strong>${esc(s.name)}</strong> <span class="muted">${test(s.test)} 점수가 새로 나옴</span></li>`),
+      ...b.changedScores.map((s) => `<li><strong>${esc(s.name)}</strong> <span class="muted">${test(s.test)} ${fmtScore(s.test, s.from)} → ${fmtScore(s.test, s.to)}</span></li>`),
+    ];
+    const block = (title, items) => (items.length ? `<details class="bench-new"${items.length <= 5 ? ' open' : ''}><summary>${title} ${items.length}개</summary><ul>${items.join('')}</ul></details>` : '');
+    return `
+      <section class="card bench-card">
+        <h2 class="card__title">성능 점수를 새로 받을 때예요</h2>
+        <p class="watch-card__summary">성능 비교 화면은 ${fmtYmd(b.dataAsOf)} 자료인데, 그 뒤 Epoch AI에 ${esc(b.summary)}.</p>
+        ${block('새 모델', models)}
+        ${block('이미 있는 모델의 새 점수·고쳐진 점수', scores)}
+        <p class="bench-how">터미널에서 아래 명령을 실행하면 새로 받아요(무료). 받은 뒤 성능 비교 화면을 새로고침하면 보이고, 이 알림은 저절로 사라져요.</p>
+        <div class="bench-cmd"><code>${esc(b.command)}</code><button type="button" class="btn" data-action="copy-bench">복사</button></div>
       </section>`;
   }
 
@@ -609,6 +651,7 @@
     root.innerHTML = `
       <div class="admin__inner">
         ${statusHTML()}
+        ${benchHTML()}
         ${flash ? `<p class="flash flash--${flash.kind}" role="status">${esc(flash.text)}</p>` : ''}
         <div class="segmented admin-tabs" role="tablist">
           ${tabs.map(([id, label, n]) => `<button type="button" role="tab" data-tab="${id}" aria-selected="${tab === id}" aria-pressed="${tab === id}">${label}${n ? ` <span class="mode-badge">${n}</span>` : ''}</button>`).join('')}
@@ -633,6 +676,12 @@
     switch (t.dataset.action) {
       case 'run':
         act('run', {}, '점검을 시작했어요. 30초쯤 걸려요.');
+        break;
+      case 'copy-bench':
+        navigator.clipboard.writeText(data.bench.command).then(
+          () => { t.textContent = '복사했어요'; },
+          () => { t.textContent = '직접 골라 복사해 주세요'; }
+        );
         break;
       case 'dismiss':
         act('dismiss', { id: proposal.dataset.proposal }, '제안을 무시했어요. 같은 내용은 다시 제안하지 않아요.');
