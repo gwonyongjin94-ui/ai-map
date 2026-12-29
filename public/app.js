@@ -43,7 +43,7 @@
     newsLang: storageGet(NEWS_LANG_KEY) === 'en' ? 'en' : 'ko',
     quotes: {},
     quotesStatus: 'idle', // idle | loading | ok | unavailable
-    sidebarMode: ['briefing', 'datacenters', 'power'].includes(storageGet(SIDEBAR_MODE_KEY)) ? storageGet(SIDEBAR_MODE_KEY) : 'companies',
+    sidebarMode: ['briefing', 'datacenters', 'power', 'materials'].includes(storageGet(SIDEBAR_MODE_KEY)) ? storageGet(SIDEBAR_MODE_KEY) : 'companies',
     briefing: null, // last /api/briefing response
     selectedStoryId: null,
   };
@@ -66,6 +66,7 @@
     briefingPane: document.getElementById('briefingPane'),
     dcPane: document.getElementById('dcPane'),
     powerPane: document.getElementById('powerPane'),
+    materialPane: document.getElementById('materialPane'),
     briefingBadge: document.getElementById('briefingBadge'),
   };
 
@@ -697,6 +698,7 @@
           ${window.AIMapBench.teaserHTML(c.id)}
           ${window.AIMapDatacenters.sectionHTML(c.id)}
           ${window.AIMapPower.companySectionHTML(c.id)}
+          ${window.AIMapSupply.hasDeals(c.id) ? `<p class="sp-crosslink"><a class="link-btn" href="#supply/deal/${esc(c.id)}">컴퓨팅 계약이 끊기면? →</a></p>` : ''}
 
           <section class="section">
             <h3 class="section__title">${stockTitle}</h3>
@@ -759,7 +761,7 @@
     const groups = relationGroups(c.id);
     const foot = `<p class="detail__foot">관계 정리 기준 ${esc(window.AI_RELATIONS_AS_OF || '')} · 공개 보도 기반이라 빠진 관계가 있을 수 있어요.</p>`;
     if (!groups.length) {
-      return `<p class="news-empty">이 데이터에 정리된 관계가 아직 없어요. 지도에 있는 56개 기업 사이의 관계만 담고 있어요.</p>${foot}`;
+      return `<p class="news-empty">이 데이터에 정리된 관계가 아직 없어요. 지도에 있는 ${COMPANIES.length}개 기업 사이의 관계만 담고 있어요.</p>${foot}`;
     }
     const item = (r) => {
       const other = byId.get(r.from === c.id ? r.to : r.from);
@@ -1149,10 +1151,12 @@
     els.briefingPane.hidden = mode !== 'briefing';
     els.dcPane.hidden = mode !== 'datacenters';
     els.powerPane.hidden = mode !== 'power';
-    // Company pins step back while the data center or power list is open.
-    map.getContainer().classList.toggle('is-dc-mode', mode === 'datacenters' || mode === 'power');
+    els.materialPane.hidden = mode !== 'materials';
+    // Company pins step back while the data center, power or material list is open.
+    map.getContainer().classList.toggle('is-dc-mode', ['datacenters', 'power', 'materials'].includes(mode));
     if (mode === 'datacenters') window.AIMapDatacenters.setVisible(true);
     if (mode === 'power') window.AIMapPower.setVisible(true);
+    if (mode === 'materials') window.AIMapMaterials.setVisible(true);
     for (const btn of els.sidebarModes.querySelectorAll('[data-mode]')) {
       btn.setAttribute('aria-pressed', String(btn.dataset.mode === mode));
     }
@@ -1175,6 +1179,7 @@
     if (['relations', 'datacenter', 'power'].includes(overlayKind)) clearOverlay();
     window.AIMapDatacenters.deselect();
     window.AIMapPower.deselect();
+    window.AIMapMaterials.deselect();
     const prev = state.selectedId;
     state.selectedId = id;
 
@@ -1205,12 +1210,14 @@
     clearOverlay();
     window.AIMapDatacenters.deselect();
     window.AIMapPower.deselect();
+    window.AIMapMaterials.deselect();
     setHash(null);
   }
 
   // The detail panel for something that isn't a company (a data center).
   function showPanel(html, className) {
     clearCompanySelection();
+    window.AIMapMaterials.deselect();
     clearStory();
     els.detail.className = `detail ${className}`;
     els.detail.innerHTML = html;
@@ -1262,6 +1269,7 @@
     board: { module: () => window.AIMapBoard, hash: 'board' },
     graph: { module: () => window.AIMapRelations, hash: 'relations' },
     models: { module: () => window.AIMapModels, hash: 'models' },
+    supply: { module: () => window.AIMapSupply, hash: 'supply' },
     bench: { module: () => window.AIMapBench, hash: 'bench' },
     report: { module: () => window.AIMapReport, hash: 'report' },
     watchlist: { module: () => window.AIMapWatchlist, hash: 'watchlist' },
@@ -1401,6 +1409,8 @@
     window.AIMapWatchlist.setQuery(state.query);
     window.AIMapDatacenters.setQuery(state.query);
     window.AIMapPower.setQuery(state.query);
+    window.AIMapMaterials.setQuery(state.query);
+    window.AIMapSupply.setQuery(state.query);
     if (view !== 'map') return;
     // Results show in the company list — or the data center list when that's open.
     if (state.sidebarMode === 'briefing') setSidebarMode('companies');
@@ -1495,13 +1505,20 @@
   });
 
   // Places on the map that other pages link to (the data watch's data center / power news):
-  // #dc/<id>, #plant/<id>, #power/<id>.
+  // #dc/<id>, #plant/<id>, #power/<id>, #material/<id> — and the supply page's "what if it stops":
+  // #supply/node/<id>, #supply/deal/<company>, #supply/dc|plant|co/<id>.
   function openPlaceFromHash(id) {
-    const [kind, placeId] = id.split('/');
+    const [kind, placeId, targetId] = id.split('/');
+    if (kind === 'supply' && targetId) {
+      setView('supply');
+      window.AIMapSupply.focus(placeId, targetId);
+      return true;
+    }
     const open = {
       dc: () => window.AIMapDatacenters.open(placeId, { fly: true }),
       plant: () => window.AIMapPower.openPlant(placeId, { fly: true }),
       power: () => window.AIMapPower.openCompany(placeId),
+      material: () => window.AIMapMaterials.open(placeId),
     }[kind];
     if (!open || !placeId) return false;
     setView('map');
@@ -1558,6 +1575,7 @@
     clearOverlay,
     overlayKind: () => overlayKind,
   });
+  window.AIMapMaterials.init({ map, pane: els.materialPane, esc, flag, showPanel, clearOverlay });
   setSidebarMode(state.sidebarMode);
   renderBriefingPane();
   applyFilters({ fit: true });

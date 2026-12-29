@@ -5,6 +5,14 @@
 // detail: 한두 문장 설명
 // since:  시작 시점 'YYYY' 또는 'YYYY-MM' (모르면 생략)
 // source: 확인한 기사 { title, url } (없으면 화면에서 관련 뉴스 검색 링크를 대신 보여 준다)
+//
+// 공급망 화면(#supply)의 '계약이 끊기면' 계산에 쓰는 칸 (컴퓨팅·칩 계약에만, 확인된 것만 적는다):
+// usdB:   계약 금액 (10억 달러) · gw: 계약 전력 (GW). 둘 중 하나라도 있으면 공급망 화면의 계약 목록에 나온다
+// upTo:   true면 '최대 …'인 계약 (다 쓴다고 정해지지 않음)
+// term:   기간 한 줄 · cancel: 누가 어떤 때 끊을 수 있는지 한 줄 (모르면 생략 → '공개 안 됨')
+// runs:   'now' 지금 쓰고 있음 | 'later' 앞으로 들어올 몫 | 'both'
+// seller: 파는 쪽이 이 고객에게 기대는 정도 { share: 0~1, what: 무엇 중의 비율인지, est: 직접 나눈 값이면 true }
+// more:   source 말고 더 확인한 자료 [{ title, url }]
 window.AI_RELATIONS_AS_OF = '2026년 12월';
 
 // 순서가 곧 색 순서다 (styles.css의 --series-1…6, 색각 이상 검증을 거친 고정 순서).
@@ -30,9 +38,26 @@ const TML_SEED = {
   url: 'https://www.techmeme.com/250715/p18',
 };
 
+const OPENAI_FILINGS = {
+  title: 'Only Two of Eight Suppliers Disclosed Their Revenue From OpenAI — 공급사 공시 정리 (StockTitan)',
+  url: 'https://www.stocktitan.net/articles/openai-suppliers-nvidia-amd-broadcom-contracts-december-2026',
+};
+const ANTHROPIC_S1A = {
+  title: 'Anthropic Details Long-Term Compute Commitments in Amended IPO Filing (Unite.AI)',
+  url: 'https://www.unite.ai/anthropic-details-long-term-compute-commitments-in-amended-ipo-filing/',
+};
+const ANTHROPIC_S1 = {
+  title: "Anthropic's landmark IPO filing shows 12-fold revenue jump, $518B compute bill (InvestmentNews)",
+  url: 'https://investmentnews.com/equities/anthropics-landmark-ipo-filing-shows-12-fold-revenue-jump-518b-compute-bill/268391',
+};
+const COMPUTE_DEALS_2026 = {
+  title: 'The 10 Biggest AI Compute Deals of 2026 (Analytics India Magazine)',
+  url: 'https://analyticsindiamag.com/global-tech/the-10-biggest-ai-compute-deals-of-2026',
+};
+
 window.AI_RELATIONS = [
   // ───────── 투자 (투자자 → 투자받은 기업) ─────────
-  { from: 'microsoft', to: 'openai', type: 'invest', label: '주요 주주 (약 27%)', since: '2019', detail: '2019년부터 130억 달러 이상을 투자했고, 2025년 10월 구조 개편 뒤 OpenAI 지분 약 27%를 보유한다.' },
+  { from: 'microsoft', to: 'openai', type: 'invest', label: '주요 주주 (약 24%)', since: '2019', detail: '2019년부터 130억 달러 이상을 투자했다. 2025년 10월 구조 개편 때 약 27%였던 지분은 이후 투자 라운드를 거쳐 2026년 9월 말 약 24%다(전환 기준).', source: OPENAI_FILINGS },
   { from: 'softbank', to: 'openai', type: 'invest', label: '400억 + 300억 달러 투자', since: '2025', detail: '2025년 400억 달러 라운드를 주도했고, 2026년 1,220억 달러 라운드에 300억 달러를 더 넣었다.', source: OPENAI_ROUND_2026 },
   { from: 'amazon', to: 'openai', type: 'invest', label: '최대 500억 달러 투자', since: '2026-02', detail: '2026년 2월 OpenAI의 1,100억 달러(최종 1,220억 달러) 라운드에 최대 500억 달러를 넣기로 했다.', source: OPENAI_ROUND_2026 },
   { from: 'nvidia', to: 'openai', type: 'invest', label: '300억 달러 투자', since: '2026-02', detail: '2025년에 밝힌 최대 1,000억 달러 투자 구상은 무산됐고, 대신 2026년 라운드에 300억 달러를 투자했다.', source: OPENAI_ROUND_2026 },
@@ -92,6 +117,7 @@ window.AI_RELATIONS = [
   { from: 'asml', to: 'samsung', type: 'supply', label: 'EUV 노광장비', detail: '메모리·파운드리 첨단 공정에 EUV 장비를 공급한다.' },
   { from: 'asml', to: 'sk-hynix', type: 'supply', label: 'EUV 노광장비', detail: 'D램 첨단 공정에 EUV 장비를 공급한다.' },
   { from: 'sk-hynix', to: 'nvidia', type: 'supply', label: 'HBM 주 공급사', detail: '엔비디아 AI GPU에 들어가는 고대역폭 메모리(HBM)의 최대 공급사다.' },
+  { from: 'micron', to: 'nvidia', type: 'supply', label: 'HBM4 공급', since: '2026-03', detail: '엔비디아 베라 루빈용 HBM4를 대량 생산한다고 발표했다. 2027년 HBM 물량은 모두 팔렸다.', source: { title: 'Micron enters high-volume production of HBM4 for Nvidia Vera Rubin (Tom’s Hardware)', url: 'https://www.tomshardware.com/pc-components/dram/micron-enters-high-volume-production-of-hbm4-for-nvidia-vera-rubin' } },
   { from: 'samsung', to: 'nvidia', type: 'supply', label: 'HBM 공급', since: '2025', detail: '2025년 HBM3E 품질 검증을 통과해 엔비디아에 HBM을 공급한다.' },
   { from: 'samsung', to: 'amd', type: 'supply', label: 'HBM 공급', detail: 'AMD Instinct GPU에 HBM3E를 공급한다.' },
   { from: 'samsung', to: 'openai', type: 'supply', label: '스타게이트 메모리', since: '2025-10', detail: '2025년 10월 스타게이트에 HBM·D램을 공급하고 한국에 데이터센터를 짓는 의향서를 맺었다.', source: STARGATE_KOREA },
@@ -100,28 +126,32 @@ window.AI_RELATIONS = [
   { from: 'arm', to: 'apple', type: 'supply', label: 'CPU 설계 IP', detail: 'Apple 실리콘이 Arm 아키텍처를 쓴다.' },
   { from: 'broadcom', to: 'alphabet', type: 'supply', label: 'TPU 공동 개발', detail: '구글 TPU를 함께 설계하고 공급한다.' },
   { from: 'broadcom', to: 'meta', type: 'supply', label: '맞춤형 AI 칩', detail: 'Meta의 자체 AI 칩(MTIA)을 함께 만든다.' },
-  { from: 'broadcom', to: 'openai', type: 'supply', label: '맞춤형 칩 10GW', since: '2025-10', detail: '2025년 10월 OpenAI 자체 AI 가속기 10GW를 함께 개발해 배치하기로 했다.' },
-  { from: 'broadcom', to: 'anthropic', type: 'supply', label: 'TPU 랙 210억 달러', since: '2025-12', detail: '앤트로픽이 구글 TPU(Ironwood) 랙을 브로드컴을 통해 총 210억 달러어치 주문했다.', source: { title: 'Anthropic places $21 billion order for Google chips via Broadcom (The Decoder)', url: 'https://the-decoder.com/anthropic-places-21-billion-order-for-google-chips-via-broadcom/' } },
-  { from: 'nvidia', to: 'openai', type: 'supply', label: 'GPU 5GW', since: '2026-02', detail: '2026년 투자와 함께 OpenAI가 엔비디아 시스템으로 추론 3GW·학습 2GW를 쓰기로 했다.', source: OPENAI_ROUND_2026 },
+  { from: 'broadcom', to: 'openai', type: 'supply', label: '맞춤형 칩 10GW', since: '2025-10', detail: '2025년 10월 OpenAI 자체 AI 가속기 10GW를 함께 개발해 2029년 말까지 배치하기로 했다. 2026년 6월 첫 칩을 공개했다. 금액은 밝히지 않았다.', gw: 10, term: '2029년 말까지', runs: 'later', source: OPENAI_FILINGS },
+  { from: 'broadcom', to: 'anthropic', type: 'supply', label: 'TPU 장비 임차 1,612억 달러', since: '2025-12', detail: '2025년 210억 달러어치 TPU 랙 주문으로 시작했다. 상장 서류에는 브로드컴·금융사와 맺은 5년 장비 임차 계약이 이자를 빼고 약 1,612억 달러라고 적혀 있다. 일부는 2026년, 대부분은 2027년부터 들어온다.', usdB: 161.2, gw: 3.5, term: '장비마다 5년', cancel: '빌리는 동안 취소할 수 없다. 앤트로픽이 돈을 내지 못하는 등 부도가 나면 빌려준 쪽이 끊을 수 있다.', runs: 'later', source: ANTHROPIC_S1A, more: [{ title: 'Anthropic adds compute deal with Google and Broadcom (TNW)', url: 'https://thenextweb.com/news/anthropic-google-broadcom-compute-deal' }] },
+  { from: 'nvidia', to: 'openai', type: 'supply', label: 'GPU 5GW', since: '2026-02', detail: '2026년 투자와 함께 OpenAI가 엔비디아 시스템으로 추론 3GW·학습 2GW를 쓰기로 했다. 엔비디아는 2026년 8월 OpenAI 쪽 데이터센터 임차료·전기료를 최대 1,050억 달러까지 보증했다.', gw: 5, runs: 'both', source: OPENAI_ROUND_2026, more: [OPENAI_FILINGS] },
   { from: 'nvidia', to: 'microsoft', type: 'supply', label: 'GPU 공급', detail: 'Azure AI 인프라의 핵심 GPU 공급사다.' },
   { from: 'nvidia', to: 'meta', type: 'supply', label: 'GPU 공급', detail: 'Meta의 대규모 학습 클러스터에 GPU를 공급한다.' },
   { from: 'nvidia', to: 'oracle', type: 'supply', label: 'GPU 공급', detail: '오라클 클라우드와 스타게이트 데이터센터에 GPU를 공급한다.' },
   { from: 'nvidia', to: 'coreweave', type: 'supply', label: 'GPU 공급', detail: 'GPU 클라우드의 핵심 공급사다.' },
   { from: 'nvidia', to: 'spacex-xai', type: 'supply', label: 'GPU 공급', detail: '멤피스 Colossus 슈퍼컴퓨터에 GPU를 공급한다.' },
-  { from: 'amd', to: 'openai', type: 'supply', label: 'GPU 6GW', since: '2025-10', detail: '2025년 10월 6GW 규모 Instinct GPU 공급 계약을 맺었고, OpenAI는 AMD 지분을 최대 10%까지 받을 수 있는 워런트를 받았다.' },
+  { from: 'amd', to: 'openai', type: 'supply', label: 'GPU 최대 6GW', since: '2025-10', detail: '2025년 10월 최대 6GW 규모 Instinct GPU 공급 계약을 맺었고, OpenAI는 AMD 주식 1억 6,000만 주를 살 권리를 받았다. 꼭 사야 하는 몫은 처음 1GW이고, 2026년 6월 분기 보고서부터는 \'구속력\'이라는 말이 빠졌다.', gw: 6, upTo: true, runs: 'later', source: OPENAI_FILINGS },
   { from: 'amd', to: 'oracle', type: 'supply', label: 'GPU 공급', since: '2025-10', detail: '2025년 10월 오라클 클라우드에 MI450 GPU 5만 개를 배치한다고 발표했다.' },
-  { from: 'amd', to: 'meta', type: 'supply', label: 'GPU 공급', detail: 'Meta에 Instinct GPU를 공급한다.' },
-  { from: 'cerebras', to: 'openai', type: 'supply', label: '추론 컴퓨팅 200억 달러+', since: '2026-01', detail: '2026년 1월 750MW 규모 저지연 추론 컴퓨팅 계약을 맺었고, 이후 200억 달러 이상으로 커졌다.', source: { title: 'Cerebras scores OpenAI deal worth over $10 billion (CNBC)', url: 'https://www.cnbc.com/2026/01/14/cerebras-scores-openai-deal-worth-over-10-billion.html' } },
+  { from: 'amd', to: 'meta', type: 'supply', label: 'GPU 최대 6GW', since: '2026-02', detail: '2026년 2월 Instinct GPU를 5년 동안 최대 6GW까지 쓰기로 했다. 최대 600억 달러 규모로 보도됐다.', usdB: 60, gw: 6, upTo: true, term: '5년', runs: 'both', source: COMPUTE_DEALS_2026 },
+  { from: 'amd', to: 'anthropic', type: 'supply', label: '컴퓨팅 200억 달러 이상', since: '2026', detail: '앤트로픽 상장 서류에 200억 달러를 넘을 것으로 보이는 컴퓨팅 공급 계약과, AMD가 앤트로픽 주식을 최대 50억 달러어치 사기로 한 내용이 있다.', usdB: 20, runs: 'later', source: ANTHROPIC_S1 },
+  { from: 'cerebras', to: 'openai', type: 'supply', label: '추론 컴퓨팅 200억 달러+', since: '2026-01', detail: '750MW 규모 저지연 추론 컴퓨팅 계약이고 1.25GW를 더 살 수 있는 권리가 있다. 2026년 9월 말까지 넘겨준 양이 계약보다 적었다.', usdB: 20, gw: 0.75, term: '2028년까지', cancel: '정해진 날보다 90일 넘게 늦어진 몫은 어느 쪽이든 끊을 수 있다. 2026년에 그렇게 될 몫은 5%가 안 된다고 회사는 봤다.', runs: 'both', seller: { share: 0.34, what: '세레브라스 매출 (2026년 9월 분기)' }, source: OPENAI_FILINGS, more: [{ title: 'Cerebras scores OpenAI deal worth over $10 billion (CNBC)', url: 'https://www.cnbc.com/2026/01/14/cerebras-scores-openai-deal-worth-over-10-billion.html' }] },
   { from: 'furiosa', to: 'lg-ai-research', type: 'supply', label: 'NPU 공급', since: '2025-07', detail: '2025년 LG AI연구원이 엑사원 추론에 퓨리오사의 RNGD 칩을 도입했다.' },
 
   // ───────── 클라우드·컴퓨팅 (제공 → 사용) ─────────
-  { from: 'microsoft', to: 'openai', type: 'cloud', label: 'Azure (2,500억 달러 추가 계약)', since: '2019', detail: '2019년부터 OpenAI의 주 클라우드였고, 2025년 10월 개편 때 OpenAI가 Azure를 2,500억 달러어치 더 쓰기로 했다.' },
-  { from: 'oracle', to: 'openai', type: 'cloud', label: '스타게이트 (3,000억 달러)', since: '2025-09', detail: '2025년 5년간 3,000억 달러 규모의 컴퓨팅 계약을 맺은 스타게이트 핵심 파트너다.' },
-  { from: 'coreweave', to: 'openai', type: 'cloud', label: 'GPU 클라우드 224억 달러', since: '2025', detail: '2025년 세 차례 계약을 합쳐 224억 달러 규모다.' },
-  { from: 'amazon', to: 'openai', type: 'cloud', label: 'AWS 380억 달러', since: '2025-11', detail: '2025년 11월 7년간 380억 달러 규모의 AWS 계약을 맺었다.' },
-  { from: 'amazon', to: 'anthropic', type: 'cloud', label: '주 클라우드 (Trainium)', since: '2023', detail: 'Trainium 칩 기반의 대규모 학습 인프라(Project Rainier)를 제공한다.' },
-  { from: 'alphabet', to: 'anthropic', type: 'cloud', label: 'TPU 최대 100만 개', since: '2025-10', detail: '2025년 10월 1GW 이상, TPU 최대 100만 개를 쓰는 계약을 맺었다.' },
-  { from: 'microsoft', to: 'anthropic', type: 'cloud', label: 'Azure 300억 달러', since: '2025-11', detail: '2025년 11월 앤트로픽이 Azure 컴퓨팅을 300억 달러어치 쓰기로 했다.' },
+  { from: 'microsoft', to: 'openai', type: 'cloud', label: 'Azure (2,500억 달러 추가 계약)', since: '2019', detail: '2019년부터 OpenAI의 주 클라우드였고, 2025년 10월 개편 때 OpenAI가 Azure를 2,500억 달러어치 더 쓰기로 했다.', usdB: 250, runs: 'both', seller: { share: 0.45, what: '마이크로소프트 기업용 수주잔고 (2025년 12월 말, 회사 발표)' }, source: OPENAI_FILINGS },
+  { from: 'oracle', to: 'openai', type: 'cloud', label: '스타게이트 (3,000억 달러)', since: '2025-07', detail: '5년간 3,000억 달러가 넘는 컴퓨팅(최대 4.5GW)을 쓰기로 한 스타게이트 핵심 계약이다. 2026년 3월 애빌린 확장(600MW)은 무산됐지만 본 계약은 그대로다.', usdB: 300, gw: 4.5, term: '5년', runs: 'both', seller: { share: 0.45, what: '오라클 수주잔고 6,640억 달러 (2026년 9월 분기)와 견준 값. 오라클은 고객 이름을 밝히지 않는다', est: true }, source: OPENAI_FILINGS, more: [{ title: 'Oracle and OpenAI scrap planned 600MW Abilene expansion (Tom’s Hardware)', url: 'https://www.tomshardware.com/tech-industry/oracle-and-openai-scrap-planned-600mw-abilene-expansion' }] },
+  { from: 'coreweave', to: 'openai', type: 'cloud', label: 'GPU 클라우드 224억 달러', since: '2025', detail: '2025년 세 차례 계약을 합쳐 최대 224억 달러 규모다. 마지막 계약은 2031년 5월까지다.', usdB: 22.4, upTo: true, term: '2031년 5월까지', runs: 'both', seller: { share: 0.17, what: '코어위브 수주잔고 1,323억 달러 (2026년 9월 말)와 견준 최댓값', est: true }, source: OPENAI_FILINGS },
+  { from: 'amazon', to: 'openai', type: 'cloud', label: 'AWS 1,380억 달러', since: '2025-11', detail: '2025년 11월 380억 달러 계약을 맺었고, 2026년 초 8년간 1,000억 달러를 더했다. 약 2GW의 Trainium 칩을 쓴다.', usdB: 138, gw: 2, term: '8년', runs: 'both', source: OPENAI_FILINGS, more: [COMPUTE_DEALS_2026] },
+  { from: 'amazon', to: 'anthropic', type: 'cloud', label: '주 클라우드 (1,100억 달러 이상)', since: '2023', detail: 'Trainium 칩 기반의 대규모 학습 인프라(Project Rainier)를 제공한다. 앤트로픽은 2026년 5월부터 2036년 4월까지 최소 1,100억 달러를 쓰기로 했고, 덜 써도 차액을 낸다.', usdB: 110, term: '2036년 4월까지', cancel: '취소할 수 없다. 아마존이 중대한 위반을 하고 고치지 않을 때만 예외다.', runs: 'both', source: ANTHROPIC_S1A },
+  { from: 'alphabet', to: 'anthropic', type: 'cloud', label: 'TPU·클라우드 (1,213억 달러 이상)', since: '2025-10', detail: '2025년 10월 1GW 이상, TPU 최대 100만 개를 쓰는 계약을 맺었다. 상장 서류에는 2026년 4월부터 2033년 7월까지 최소 1,213억 달러를 쓰고, 덜 써도 차액을 낸다고 적혀 있다.', usdB: 121.3, term: '2033년 7월까지', cancel: '취소할 수 없다. 구글이 중대한 위반을 하고 고치지 않을 때만 예외다.', runs: 'both', source: ANTHROPIC_S1A },
+  { from: 'microsoft', to: 'anthropic', type: 'cloud', label: 'Azure 449억 달러 이상', since: '2025-11', detail: '2025년 11월 300억 달러로 시작해, 상장 서류 기준 2026년 11월부터 2033년 6월까지 최소 449억 달러로 늘었다.', usdB: 44.9, term: '2033년 6월까지', cancel: '취소할 수 없다. 마이크로소프트가 중대한 위반을 하거나 정해진 몫을 넘겨주지 못할 때만 예외다.', runs: 'later', source: ANTHROPIC_S1A },
+  { from: 'spacex-xai', to: 'anthropic', type: 'cloud', label: 'Colossus 1 (최대 845억 달러)', since: '2026-05', detail: '멤피스 Colossus 1의 300MW, GPU 약 22만 개를 앤트로픽이 빌려 쓴다. 2029년까지 최대 845억 달러이고, 이후 계약까지 더하면 최대 1,205억 달러라는 보도도 있다.', usdB: 84.5, gw: 0.3, upTo: true, term: '2029년까지', cancel: '대부분 90일 전에 알리면 취소할 수 있다.', runs: 'now', source: ANTHROPIC_S1, more: [COMPUTE_DEALS_2026] },
+  { from: 'spacex-xai', to: 'alphabet', type: 'cloud', label: 'GPU 11만 개 임대', since: '2026-06', detail: '구글이 2026년 10월부터 2029년 6월까지 엔비디아 GPU 약 11만 개를 빌린다. 한 달 9억 2,000만 달러이고, 총액은 최대 약 253억 달러로 보도됐다.', usdB: 25.3, upTo: true, term: '2029년 6월까지', runs: 'both', source: COMPUTE_DEALS_2026 },
+  { from: 'coreweave', to: 'meta', type: 'cloud', label: 'GPU 클라우드 210억 달러', since: '2026-04', detail: 'Meta가 2032년 12월까지 약 210억 달러어치 GPU 클라우드를 쓴다. 엔비디아 Vera Rubin을 일찍 들여놓는 몫도 있다.', usdB: 21, term: '2032년 12월까지', runs: 'both', source: COMPUTE_DEALS_2026 },
   { from: 'coreweave', to: 'microsoft', type: 'cloud', label: 'GPU 클라우드', detail: '초기부터 코어위브의 최대 고객 중 하나다.' },
   { from: 'g42', to: 'openai', type: 'cloud', label: '스타게이트 UAE', since: '2025-05', detail: '2025년 아부다비에 1GW 규모 스타게이트 UAE를 함께 짓기로 했다.' },
 

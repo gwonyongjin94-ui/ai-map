@@ -345,6 +345,7 @@
     const box = els.treemap;
     const W = box.clientWidth;
     const H = box.clientHeight;
+    if (!W) return; // left the view before the prices came in; the ResizeObserver redraws on return
     const period = periodOf(state.period);
     const rows = filteredRows().filter((r) => r.marketCapUsd > 0);
     if (!rows.length || !W) {
@@ -451,6 +452,7 @@
     yMax = Math.ceil(yMax / step) * step;
 
     const W = box.clientWidth;
+    if (!W) return;
     const H = A.isMobile() ? 260 : 320;
     const labelled = series.length <= 4; // ≤4 series also get direct end labels
     const M = { top: 12, right: labelled ? 118 : 16, bottom: 28, left: 52 };

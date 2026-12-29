@@ -231,6 +231,7 @@ window.AI_MODELS = [
   { company: 'openai', name: 'GPT-5.5 Instant', date: '2026-05-05', kind: 'text', desc: 'ChatGPT의 새 기본 모델. 의료·법률·금융 질문에서 틀린 주장을 52.5% 줄였다 (회사 발표).', source: { title: 'GPT-5.5 Instant (OpenAI)', url: 'https://openai.com/index/gpt-5-5-instant/' } },
   { company: 'cursor', name: 'Composer 2.5', date: '2026-05-18', kind: 'text', desc: '오래 걸리는 코딩 작업과 복잡한 지시 수행을 개선. Composer 2와 같은 공개 모델을 바탕으로 했다.', source: { title: 'Introducing Composer 2.5 (Cursor)', url: 'https://cursor.com/blog/composer-2-5' } },
   { company: 'google-deepmind', name: 'Gemini 3.5 Flash', date: '2026-05-19', kind: 'text', desc: '에이전트·코딩용 3.5. 상위 모델 3.5 Pro는 출시가 계속 미뤄졌다.', source: WIKI_GEMINI },
+  { company: 'google-deepmind', name: 'Gemini Omni Flash', date: '2026-05-19', kind: 'video', desc: '글·이미지·소리·영상을 섞어 넣으면 영상을 만들고 말로 고치는 새 계열. 처음에는 한 번에 10초까지.', source: { title: 'Introducing Gemini Omni (Google)', url: 'https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-omni/' } },
   { company: 'alibaba', name: 'Qwen3.7-Max', date: '2026-05-20', kind: 'text', desc: 'Qwen3.7 최상위 모델.', source: LLMGW_2026 },
   { company: 'anthropic', name: 'Claude Opus 4.8', date: '2026-05-28', kind: 'text', desc: 'Claude 5 직전의 Opus.', source: WIKI_CLAUDE },
   { company: 'nvidia', name: 'Nemotron 3 Ultra', date: '2026-06-01', kind: 'text', open: true, desc: 'Nemotron 3 제품군의 최대 모델 (550B).', source: LLMGW_2026 },

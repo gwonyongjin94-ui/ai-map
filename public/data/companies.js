@@ -480,7 +480,7 @@ window.AI_COMPANIES = [
     domain: 'microsoft.com',
     wikidata: 'Q2283',
     leader: { name: 'Satya Nadella', nameKo: '사티아 나델라', title: '회장·CEO' },
-    summary: 'OpenAI 지분 약 27%(2025년 10월 기준)를 가진 주요 주주이자 Azure 클라우드로 AI 인프라를 공급. Copilot을 전 제품에 통합.',
+    summary: 'OpenAI 지분 약 24%(2026년 9월 말 기준)를 가진 주요 주주이자 Azure 클라우드로 AI 인프라를 공급. Copilot을 전 제품에 통합.',
     products: [
       { name: 'Microsoft 365 Copilot', desc: '업무용 AI 비서' },
       { name: 'GitHub Copilot', desc: 'AI 코딩 도구' },
@@ -489,7 +489,7 @@ window.AI_COMPANIES = [
     ],
     listings: [{ exchange: 'NASDAQ', ticker: 'MSFT', symbol: 'MSFT' }],
     sources: [
-      { title: 'OpenAI 지분 약 27% (Microsoft 공식 블로그)', url: 'https://blogs.microsoft.com/blog/2025/10/28/the-next-chapter-of-the-microsoft-openai-partnership/' },
+      { title: 'OpenAI 지분 약 24% (공시 정리, StockTitan)', url: 'https://www.stocktitan.net/articles/openai-suppliers-nvidia-amd-broadcom-contracts-december-2026' },
       { title: 'Microsoft Foundry 소개 (Microsoft Learn)', url: 'https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry' },
     ],
   },
@@ -1019,6 +1019,31 @@ window.AI_COMPANIES = [
     note: '2026년 7월 10일 나스닥에 미국예탁증권(ADR) 상장 · 약 40조 원 조달 (ADR 10주 = 보통주 1주)',
     sources: [
       { title: '나스닥 ADR 상장 (코리아타임스)', url: 'https://www.koreatimes.co.kr/amp/business/companies/20260710/sk-hynix-lists-adrs-on-nasdaq-to-expand-global-ai-presence' },
+    ],
+  },
+  {
+    id: 'micron',
+    name: 'Micron Technology',
+    nameKo: '마이크론',
+    category: 'infra',
+    country: 'US',
+    city: '보이시',
+    lat: 43.531,
+    lng: -116.148,
+    founded: 1978,
+    domain: 'micron.com',
+    wikidata: 'Q1197548',
+    leader: { name: 'Sanjay Mehrotra', nameKo: '산제이 메로트라', title: '회장 겸 CEO' },
+    summary: '미국의 유일한 대형 D램 회사이자 세계 3위 HBM 공급사. 엔비디아 AI 칩에 들어가는 메모리를 만든다.',
+    products: [
+      { name: 'HBM3E · HBM4', desc: 'AI 가속기용 고대역폭 메모리' },
+      { name: 'DDR5 · SSD', desc: 'AI 서버용 메모리와 저장장치' },
+    ],
+    listings: [{ exchange: 'NASDAQ', ticker: 'MU', symbol: 'MU' }],
+    note: '2026년 3분기 HBM 매출 점유율 21% (3위) · 2027년 HBM 물량은 모두 팔렸다고 밝힘',
+    sources: [
+      { title: '2026년 3분기 HBM 점유율 (카운터포인트)', url: 'https://counterpointresearch.com/cn/insights/hbm-share-q3-2026' },
+      { title: '2027 회계연도 1분기 실적 (StorageNewsletter)', url: 'https://www.storagenewsletter.com/2026/12/18/micron-technology-fiscal-1q27-financial-results/' },
     ],
   },
   {

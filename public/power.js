@@ -331,6 +331,7 @@
           <h3 class="section__title">근거 자료 · ${p.sources.length}</h3>
           ${sourcesHTML(p.sources)}
         </section>
+        <p class="sp-crosslink"><a class="link-btn" href="#supply/plant/${esc(p.id)}">이 발전소가 멈추면? →</a></p>
         <p class="detail__foot">정리 기준 ${esc(window.AI_POWER_AS_OF || '')} · 발전소 위치는 근사치예요.</p>
       </div>`;
   }
