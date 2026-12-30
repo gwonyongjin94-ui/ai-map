@@ -583,7 +583,7 @@
       <div>
         <strong>${A.esc(e.title)}</strong>
         <p>${A.esc(e.text)}</p>
-        <p class="sp-event__links">${e.nodes.filter((id) => !nodeById.get(id).end).map((id) => `<button type="button" class="pw-link" data-jump="${id}">${A.esc(nodeById.get(id).name)} 보기</button>`).join('')}${e.sources.map((s) => `<a href="${A.esc(s.url)}" target="_blank" rel="noopener noreferrer">${A.esc(s.title)} ↗</a>`).join('')}</p>
+        <p class="sp-event__links">${e.nodes.filter((id) => !nodeById.get(id).end).map((id) => `<button type="button" class="pw-link" data-jump="${id}">${A.esc(nodeById.get(id).name)} 보기</button>`).join('')}${e.rule ? `<a class="pw-link" href="#rule/${e.rule}">${e.rule === 'US' ? '미국' : '중국'} 규제 보기</a>` : ''}${e.sources.map((s) => `<a href="${A.esc(s.url)}" target="_blank" rel="noopener noreferrer">${A.esc(s.title)} ↗</a>`).join('')}</p>
       </div>
     </li>`;
 

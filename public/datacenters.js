@@ -391,6 +391,7 @@
 
         ${window.AIMapPower ? window.AIMapPower.dcSectionHTML(d) : ''}
         <p class="sp-crosslink"><a class="link-btn" href="#supply/dc/${esc(d.id)}">이곳이 멈추면? →</a></p>
+        ${window.AIMapRules.dcSectionHTML(d)}
 
         ${d.desc ? `<section class="section"><h3 class="section__title">설명</h3><p class="detail__summary">${esc(d.desc)}</p></section>` : ''}
 

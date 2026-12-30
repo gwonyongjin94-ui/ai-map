@@ -57,6 +57,8 @@ window.AI_SUPPLY_STAGES = [
   const H20 = { title: 'NVIDIA first quarter fiscal 2026 results (NVIDIA)', url: 'https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-first-quarter-fiscal-2026' };
   const ECMA_PBS = { title: 'Trump says he won’t sign AI chips export control bill (PBS/AP, 2026-12-27)', url: 'https://www.pbs.org/newshour/politics/trump-says-he-wont-sign-ai-chips-export-control-bill-but-it-can-become-law-without-him' };
   const ECMA_ABC = { title: 'Trump to let chip export control bill become law (ABC News, 2026-12-27)', url: 'https://abcnews.com/Politics/trump-sign-chip-export-control-bill-become-law/story?id=139199507' };
+  const ECMA_LAW = { title: 'Congress Codifies AI Chip Export Controls (Eversheds Sutherland, 2026-12-28)', url: 'https://www.legal500.com/intelligence/global/government-public-sector/congress-codifies-ai-chip-export-controls-what-the-export-controls-modernization-act-of-2026-means-for-chip-exporters-data-centers-and-their-customers' };
+  const BIS_STB = { title: 'BIS Issues Rule Restricting Remote Access to Advanced AI Chips (Simpson Thacher, 2026-11-20)', url: 'https://www.stblaw.com/bis-issues-rule-restrictingremote-access-to-advanced-ai-chips/' };
   const ABILENE = { title: 'Oracle and OpenAI scrap planned 600MW Abilene expansion (Tom’s Hardware)', url: 'https://www.tomshardware.com/tech-industry/oracle-and-openai-scrap-planned-600mw-abilene-expansion' };
   const JUPITER_TC = { title: 'Oracle sends force majeure notice on New Mexico Stargate data center (TechCrunch, 2026-09-24)', url: 'https://techcrunch.com/2026/09/24/oracle-sends-force-majeure-notice-on-its-new-mexico-stargate-data-center/' };
   const JUPITER_ABQ = { title: 'Oracle invokes force majeure on Project Jupiter (Albuquerque Journal)', url: 'https://www.abqjournal.com/business/oracle-invokes-force-majeure-on-project-jupiter-but-says-data-center-still-on-track/3127907' };
@@ -371,9 +373,11 @@ window.AI_SUPPLY_STAGES = [
 
   // 앞으로 막히거나 풀릴 수 있는 날짜 (정해진 것만)
   window.AI_SUPPLY_DEADLINES = [
-    { date: '2027-01-01', title: '미국 수출통제 현대화법 시행', text: '엔비디아 블랙웰급 칩의 중국 판매를 금지하고 해외로 나간 첨단 칩을 추적한다. 대통령이 서명하지 않아도 법이 된다. 중국은 보복을 경고했다.', nodes: ['accel'], sources: [ECMA_PBS, ECMA_ABC] },
-    { date: '2027-01-10', title: '중국의 희토류 추가 규제 유예 종료', text: '2025년 10월에 발표하고 멈춰 둔 규제가 다시 살아날 수 있다.', nodes: ['rare'], sources: [RARE_PAUSE] },
-    { date: '2027-01-27', title: '중국의 갈륨·게르마늄 미국 수출금지 유예 종료', text: '연장하지 않으면 미국행 수출이 다시 막힌다.', nodes: ['gallium'], sources: [GAGE_PAUSE] },
+    { date: '2027-01-01', title: '미국 수출통제 현대화법 시행', text: '엔비디아 블랙웰급 칩은 중국 판매를 금지하고, H200급은 건마다 허가하며 물량도 미국 판매량의 절반까지만 허용한다. 대통령이 서명하지 않아도 법이 된다. 중국은 보복을 경고했다.', nodes: ['accel'], rule: 'US', sources: [ECMA_PBS, ECMA_ABC, ECMA_LAW] },
+    { date: '2027-02-17', title: '중국 기업에 AI 칩을 빌려주던 해외 데이터센터의 허가 기한', text: '미국 허가를 받지 못하면 동남아 등에서 미국산 AI 칩을 빌려 쓰던 중국 기업의 연산력이 줄 수 있다.', nodes: ['accel'], rule: 'US', sources: [BIS_STB] },
+    { date: '2027-05-31', title: '동맹국 장비까지 미국 규제를 넓힐지 정하는 기한', text: '네덜란드·일본이 중국행 장비를 미국만큼 막지 않으면 미국 규제를 그 나라 장비에도 적용한다. 외국 회사가 중국에 이미 지은 공장은 빠진다.', nodes: ['euv', 'logic'], rule: 'US', sources: [ECMA_LAW] },
+    { date: '2027-01-10', title: '중국의 희토류 추가 규제 유예 종료', text: '2025년 10월에 발표하고 멈춰 둔 규제가 다시 살아날 수 있다.', nodes: ['rare'], rule: 'CN', sources: [RARE_PAUSE] },
+    { date: '2027-01-27', title: '중국의 갈륨·게르마늄 미국 수출금지 유예 종료', text: '연장하지 않으면 미국행 수출이 다시 막힌다.', nodes: ['gallium'], rule: 'CN', sources: [GAGE_PAUSE] },
     { date: '2028-01-01', title: '미국의 러시아산 우라늄 예외 허가 종료', text: '그 뒤로는 미국 원전이 러시아산 농축 우라늄을 쓸 수 없다.', nodes: ['uranium'], sources: [URANIUM] },
   ];
 

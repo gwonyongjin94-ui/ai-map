@@ -43,7 +43,7 @@
     newsLang: storageGet(NEWS_LANG_KEY) === 'en' ? 'en' : 'ko',
     quotes: {},
     quotesStatus: 'idle', // idle | loading | ok | unavailable
-    sidebarMode: ['briefing', 'datacenters', 'power', 'materials'].includes(storageGet(SIDEBAR_MODE_KEY)) ? storageGet(SIDEBAR_MODE_KEY) : 'companies',
+    sidebarMode: ['briefing', 'datacenters', 'power', 'materials', 'rules'].includes(storageGet(SIDEBAR_MODE_KEY)) ? storageGet(SIDEBAR_MODE_KEY) : 'companies',
     briefing: null, // last /api/briefing response
     selectedStoryId: null,
   };
@@ -67,6 +67,7 @@
     dcPane: document.getElementById('dcPane'),
     powerPane: document.getElementById('powerPane'),
     materialPane: document.getElementById('materialPane'),
+    rulePane: document.getElementById('rulePane'),
     briefingBadge: document.getElementById('briefingBadge'),
   };
 
@@ -345,11 +346,16 @@
     if (isCovered(pt)) map.panBy(pt.subtract(focusPoint()), { animate: true, duration: 0.4 });
   }
 
+  // The map center that puts `latlng` on the focus point at `zoom`.
+  function centerFor(latlng, zoom) {
+    const offset = focusPoint().subtract(map.getSize().divideBy(2));
+    return map.unproject(map.project(latlng, zoom).subtract(offset), zoom);
+  }
+
   // Fly so the company lands on the focus point at `zoom`. Companies in the same city stay
   // clustered at that zoom, so fan the cluster out instead of zooming down to street level.
   function flyToCompany(c, zoom) {
-    const offset = focusPoint().subtract(map.getSize().divideBy(2));
-    const center = map.unproject(map.project([c.lat, c.lng], zoom).subtract(offset), zoom);
+    const center = centerFor([c.lat, c.lng], zoom);
     const reveal = () => {
       if (state.selectedId !== c.id) return;
       // spiderfy() is a no-op while the group re-clusters after a zoom; retry once it settles
@@ -699,6 +705,7 @@
           ${window.AIMapDatacenters.sectionHTML(c.id)}
           ${window.AIMapPower.companySectionHTML(c.id)}
           ${window.AIMapSupply.hasDeals(c.id) ? `<p class="sp-crosslink"><a class="link-btn" href="#supply/deal/${esc(c.id)}">컴퓨팅 계약이 끊기면? →</a></p>` : ''}
+          ${window.AIMapRules.companySectionHTML(c)}
 
           <section class="section">
             <h3 class="section__title">${stockTitle}</h3>
@@ -1152,11 +1159,13 @@
     els.dcPane.hidden = mode !== 'datacenters';
     els.powerPane.hidden = mode !== 'power';
     els.materialPane.hidden = mode !== 'materials';
-    // Company pins step back while the data center, power or material list is open.
-    map.getContainer().classList.toggle('is-dc-mode', ['datacenters', 'power', 'materials'].includes(mode));
+    els.rulePane.hidden = mode !== 'rules';
+    // Company pins step back while the data center, power, material or rules list is open.
+    map.getContainer().classList.toggle('is-dc-mode', ['datacenters', 'power', 'materials', 'rules'].includes(mode));
     if (mode === 'datacenters') window.AIMapDatacenters.setVisible(true);
     if (mode === 'power') window.AIMapPower.setVisible(true);
     if (mode === 'materials') window.AIMapMaterials.setVisible(true);
+    if (mode === 'rules') window.AIMapRules.setVisible(true);
     for (const btn of els.sidebarModes.querySelectorAll('[data-mode]')) {
       btn.setAttribute('aria-pressed', String(btn.dataset.mode === mode));
     }
@@ -1180,6 +1189,7 @@
     window.AIMapDatacenters.deselect();
     window.AIMapPower.deselect();
     window.AIMapMaterials.deselect();
+    window.AIMapRules.deselect();
     const prev = state.selectedId;
     state.selectedId = id;
 
@@ -1211,6 +1221,7 @@
     window.AIMapDatacenters.deselect();
     window.AIMapPower.deselect();
     window.AIMapMaterials.deselect();
+    window.AIMapRules.deselect();
     setHash(null);
   }
 
@@ -1218,6 +1229,7 @@
   function showPanel(html, className) {
     clearCompanySelection();
     window.AIMapMaterials.deselect();
+    window.AIMapRules.deselect();
     clearStory();
     els.detail.className = `detail ${className}`;
     els.detail.innerHTML = html;
@@ -1410,6 +1422,7 @@
     window.AIMapDatacenters.setQuery(state.query);
     window.AIMapPower.setQuery(state.query);
     window.AIMapMaterials.setQuery(state.query);
+    window.AIMapRules.setQuery(state.query);
     window.AIMapSupply.setQuery(state.query);
     if (view !== 'map') return;
     // Results show in the company list — or the data center list when that's open.
@@ -1439,7 +1452,7 @@
   });
 
   els.detail.addEventListener('click', (e) => {
-    const target = e.target.closest('[data-action], [data-tab], [data-news-lang], [data-story], [data-company], [data-dc], [data-plant], [data-power-co], [data-bench]');
+    const target = e.target.closest('[data-action], [data-tab], [data-news-lang], [data-story], [data-company], [data-dc], [data-plant], [data-power-co], [data-bench], [data-rule]');
     if (!target) return;
     if (target.dataset.action === 'close') {
       closeDetail();
@@ -1447,6 +1460,8 @@
       window.AIMapDatacenters.open(target.dataset.dc);
     } else if (target.dataset.plant) {
       window.AIMapPower.openPlant(target.dataset.plant);
+    } else if (target.dataset.rule) {
+      window.AIMapRules.open(target.dataset.rule, target.dataset.ruleItem);
     } else if (target.dataset.powerCo) {
       window.AIMapPower.openCompany(target.dataset.powerCo);
     } else if (target.dataset.action === 'favorite') {
@@ -1505,7 +1520,7 @@
   });
 
   // Places on the map that other pages link to (the data watch's data center / power news):
-  // #dc/<id>, #plant/<id>, #power/<id>, #material/<id> — and the supply page's "what if it stops":
+  // #dc/<id>, #plant/<id>, #power/<id>, #material/<id>, #rule/<country> — and the supply page's "what if it stops":
   // #supply/node/<id>, #supply/deal/<company>, #supply/dc|plant|co/<id>.
   function openPlaceFromHash(id) {
     const [kind, placeId, targetId] = id.split('/');
@@ -1519,6 +1534,7 @@
       plant: () => window.AIMapPower.openPlant(placeId, { fly: true }),
       power: () => window.AIMapPower.openCompany(placeId),
       material: () => window.AIMapMaterials.open(placeId),
+      rule: () => window.AIMapRules.open(placeId.toUpperCase()),
     }[kind];
     if (!open || !placeId) return false;
     setView('map');
@@ -1576,6 +1592,18 @@
     overlayKind: () => overlayKind,
   });
   window.AIMapMaterials.init({ map, pane: els.materialPane, esc, flag, showPanel, clearOverlay });
+  window.AIMapRules.init({
+    map,
+    pane: els.rulePane,
+    esc,
+    logoHTML,
+    flag,
+    byId,
+    shortName,
+    showPanel,
+    clearOverlay,
+    flyTo: (latlng, zoom) => map.flyTo(centerFor(latlng, zoom), zoom, { duration: 0.8 }),
+  });
   setSidebarMode(state.sidebarMode);
   renderBriefingPane();
   applyFilters({ fit: true });
