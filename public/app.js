@@ -9,6 +9,7 @@
     { id: 'frontier', label: 'AI 모델 연구소' },
     { id: 'bigtech', label: '빅테크' },
     { id: 'infra', label: '반도체·인프라' },
+    { id: 'robot', label: '로봇·자율주행' },
     { id: 'app', label: 'AI 서비스' },
   ];
   const CATEGORY_LABEL = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.label]));

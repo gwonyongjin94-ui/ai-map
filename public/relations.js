@@ -8,7 +8,7 @@
   const TYPES = window.AI_RELATION_TYPES || {};
   const TYPE_KEYS = Object.keys(TYPES);
   // Rough cluster centers per category so the layout reads as four neighborhoods.
-  const CLUSTER = { frontier: [-430, 0], bigtech: [0, -300], infra: [430, 0], app: [0, 310] };
+  const CLUSTER = { frontier: [-430, 0], bigtech: [0, -300], infra: [430, 0], robot: [250, 330], app: [-200, 330] };
   const LAYOUT_TICKS = 400;
 
   const state = {

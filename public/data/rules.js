@@ -30,7 +30,8 @@
   const BIS_STB = { title: 'BIS Issues Rule Restricting Remote Access to Advanced AI Chips (Simpson Thacher, 2026-11-20)', url: 'https://www.stblaw.com/bis-issues-rule-restrictingremote-access-to-advanced-ai-chips/' };
   const CHIP_TRACKER = { title: 'Chip Export Controls 2026: US, Japan, Dutch & China Rules (AsiaAI.FYI, 2026-12-27 갱신)', url: 'https://asiaai.fyi/guides/chip-export-controls-tracker/' };
 
-  const KR_FABS = { title: 'Samsung, SK hynix China Fab Licenses Expire Dec 31 (VLSI Korea, 2026-12-28 갱신)', url: 'https://www.vlsi.kr/en/samsung-skhynix-china-fab-license-2027-en/' };
+  const KR_FABS = { title: 'Samsung, SK Hynix Miss Year-End Deadline for China Plant Equipment Permits (BigGo Finance, 2026-12-30)', url: 'https://finance.biggo.com/news/3a11f30b-38f7-4685-bcc5-6fff02c695af' };
+  const KR_FABS_KT = { title: 'Samsung, SK hynix face tougher fight to sustain China operations (Korea Times, 2026-12-22)', url: 'https://www.koreatimes.co.kr/business/tech-science/20261222/samsung-sk-hynix-face-tougher-fight-to-sustain-china-operations' };
   const KR_FABS_ET = { title: '美, 삼성·SK 中 공장 장비 반입 ‘연간 승인제’로 선회 (전자신문, 2025-12-30)', url: 'https://www.etnews.com/20251230000253' };
   const KR_FABS_CD = { title: 'U.S. chip export controls and Korea’s plants in China (ChipDecoder, 2026-12-05 확인)', url: 'https://chipdecoder.com/analysis/articles/export-controls-korea-china-fabs' };
 
@@ -147,11 +148,11 @@
         { status: 'soon', from: '2027-01-01', name: '수출통제 현대화법', text: '엔비디아 블랙웰급 이상은 중국 등에 아예 팔 수 없다. H200급은 건마다 허가를 받고, 중국행 물량은 미국 판매량의 절반을 넘을 수 없다. 이 기준은 18개월 동안 정부가 바꿀 수 없다. 대통령이 서명하지 않겠다고 해서 서명 없이 법이 된다.', companies: ['nvidia', 'amd'], supply: 'accel', sources: [ECMA_LAW, ECMA_PBS, ECMA_ABC] },
         { status: 'force', from: '2026-11-19', name: '동남아·브라질로 가는 AI 칩 허가제', text: '인도네시아, 말레이시아, 싱가포르, 태국, 브라질로 첨단 AI 칩을 보내려면 미국 허가가 필요하다. 미국에 본사가 있는 회사가 쓰면 매달 보고하는 조건으로 빠진다.', companies: ['nvidia', 'amd'], places: ['ID', 'MY', 'SG', 'TH', 'BR'], supply: 'accel', sources: [BIS_FENWICK, BIS_STB] },
         { status: 'force', from: '2026-11-19', name: '중국 기업에 AI 칩을 빌려주는 해외 데이터센터 허가제', text: '중국에 본사가 있는 회사에 H100 약 750개가 넘는 연산력을 빌려주는 데이터센터는 허가를 받아야 한다. 이미 빌려주고 있던 곳은 90일 안에 받아야 한다.', hq: ['CN'], supply: 'accel', sources: [BIS_STB, BIS_FENWICK] },
-        { status: 'force', from: '2025-12-31', name: '한국 기업의 중국 공장, 해마다 장비 허가', text: '삼성전자 시안 공장과 SK하이닉스 우시·다롄 공장은 필요한 장비를 해마다 미국에 허가받아야 한다. 유지 보수만 되고 증설은 안 된다. 2026년 허가는 12월 31일에 끝나는데, 2027년 허가가 나왔다는 보도는 아직 찾지 못했다.', companies: ['samsung', 'sk-hynix'], sources: [KR_FABS, KR_FABS_CD, KR_FABS_ET] },
+        { status: 'force', from: '2025-12-31', name: '한국 기업의 중국 공장, 해마다 장비 허가', text: '삼성전자 시안 공장과 SK하이닉스 우시·다롄 공장은 필요한 장비를 해마다 미국에 허가받아야 한다. 유지 보수만 되고 증설은 안 된다. 2026년 허가는 12월 31일에 끝나는데 12월 30일까지 2027년 허가가 나오지 않았다고 업계가 전했다. 허가가 없으면 1월부터 장비를 보낼 때마다 따로 승인받아야 한다. 공장이 바로 멈추지는 않는다.', companies: ['samsung', 'sk-hynix'], sources: [KR_FABS, KR_FABS_KT, KR_FABS_CD, KR_FABS_ET] },
         { status: 'soon', open: true, from: '2027-05-31', name: '동맹국 장비까지 묶는 규정', text: '네덜란드·일본 등이 미국과 같은 수준으로 막지 않으면, 그 나라 회사가 만든 핵심 장비에도 미국 규제를 적용한다. 대상에는 심자외선(DUV) 액침 노광장비가 들어간다. 외국 회사가 중국에 이미 지은 공장은 빠진다. 한 번에 한해 최대 90일 늦출 수 있다.', companies: ['asml'], supply: 'euv', sources: [ECMA_LAW] },
       ],
       next: [
-        { date: '2026-12-31', title: '삼성전자·SK하이닉스 중국 공장의 2026년 장비 허가 만료', chip: true, open: true, text: '2027년 허가 소식은 아직 찾지 못했다.', sources: [KR_FABS] },
+        { date: '2026-12-31', title: '삼성전자·SK하이닉스 중국 공장의 2026년 장비 허가 만료', chip: true, open: true, text: '12월 30일까지 2027년 허가가 나오지 않았다고 업계가 전했다.', sources: [KR_FABS, KR_FABS_KT] },
         { date: '2027-01-01', title: '수출통제 현대화법 시행', chip: true, text: '뉴욕·콜로라도 AI법과 캘리포니아 플랫폼 의무도 같은 날 시작된다.', sources: [ECMA_PBS, ECMA_LAW, US_NY, US_CO] },
         { date: '2027-02-17', title: '중국 기업에 AI 칩을 빌려주던 해외 데이터센터의 허가 기한', chip: true, sources: [BIS_STB, CHIP_TRACKER] },
         { date: '2027-03-02', title: '중국의 클라우드 AI 칩 이용을 막는 규칙이 나와야 하는 기한', chip: true, text: '새 법이 정한 60일을 센 날짜다.', sources: [ECMA_LAW, CHIP_TRACKER] },

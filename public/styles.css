@@ -30,6 +30,7 @@
   --cat-bigtech: #2f7de1;
   --cat-infra: #0c9f76;
   --cat-app: #e07b0a;
+  --cat-robot: #a8235f;
 
   /* 국내 증시 관례: 상승 빨강, 하락 파랑 */
   --up: #e03131;
@@ -98,6 +99,7 @@
   --cat-bigtech: #5c9df0;
   --cat-infra: #2cc697;
   --cat-app: #f59e3d;
+  --cat-robot: #e2447f;
 
   --up: #ff6464;
   --down: #5c9dff;
@@ -466,6 +468,7 @@ button { font: inherit; color: inherit; }
 .cat-bigtech { --cat: var(--cat-bigtech); }
 .cat-infra { --cat: var(--cat-infra); }
 .cat-app { --cat: var(--cat-app); }
+.cat-robot { --cat: var(--cat-robot); }
 
 /* ───────── Map ───────── */
 .map-wrap {

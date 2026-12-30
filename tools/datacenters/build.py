@@ -3,6 +3,9 @@
 #
 #   python3 tools/datacenters/build.py            # downloads the Epoch data if it isn't here yet
 #   python3 tools/datacenters/build.py --refresh  # downloads it again (Epoch updates often)
+#   python3 tools/datacenters/build.py --as-of 2026-10-23
+#       keeps "now" at that day. Without it, power that the downloaded data only forecast for the
+#       months since then would turn into "operating"; use it when changing names or owners only.
 #
 # New Epoch sites need coordinates first: python3 tools/datacenters/geocode.py (adds only the
 # missing ones to geocoded.json). The output overwrites public/data/datacenters.js, so make lasting
@@ -12,7 +15,7 @@ import csv, json, collections, re, os, sys, io, zipfile, urllib.request, datetim
 HERE = os.path.dirname(os.path.abspath(__file__))
 EPOCH_DIR = os.path.join(HERE, 'epoch')
 OUT = os.path.join(HERE, '..', '..', 'public', 'data', 'datacenters.js')
-TODAY = datetime.date.today().isoformat()
+TODAY = sys.argv[sys.argv.index('--as-of') + 1] if '--as-of' in sys.argv else datetime.date.today().isoformat()
 
 def fetch_epoch(force=False):
     if os.path.exists(os.path.join(EPOCH_DIR, 'data_centers.csv')) and not force:
@@ -58,7 +61,7 @@ COMPANY = {'SpaceXAI': 'spacex-xai', 'Amazon': 'amazon', 'Microsoft': 'microsoft
            'Google DeepMind': 'google-deepmind', 'Oracle': 'oracle', 'CoreWeave': 'coreweave', 'Coreweave': 'coreweave',
            'Softbank': 'softbank', 'SoftBank': 'softbank', 'G42': 'g42', 'Core42': 'g42', 'Huawei': 'huawei', 'Alibaba': 'alibaba',
            'ByteDance': 'bytedance', 'Tencent': 'tencent', 'Mistral AI': 'mistral', 'OpenAI': 'openai', 'Anthropic': 'anthropic',
-           'Cursor': 'cursor'}
+           'Cursor': 'cursor', 'Nebius': 'nebius', 'Nscale': 'nscale'}
 NAME_KO = {
     'Colossus 2': '콜로서스 2', 'Colossus 1': '콜로서스 1', 'Anthropic-Amazon New Carlisle': '프로젝트 레이니어 (뉴칼라일)',
     'OpenAI Stargate Abilene': '스타게이트 애빌린', 'Microsoft Fairwater Wisconsin': '페어워터 위스콘신',

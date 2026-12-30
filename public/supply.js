@@ -445,11 +445,13 @@
         ${all ? `<p class="dm-more">${esc(all.text)}은 약 ${fmtUsd(all.usdB)}예요. <a href="${esc(all.source.url)}" target="_blank" rel="noopener noreferrer">출처 ↗</a></p>` : ''}`;
       return;
     }
-    const big = lost && total ? `−${pct(lost / total)}` : '금액 비공개';
+    // With one known contract the share is always 100%, which says nothing about the buyer: show the amount.
+    const only = list.filter((r) => r.usdB).length === 1;
+    const big = !lost ? '금액 비공개' : only ? `−${fmtUsd(lost)}` : `−${pct(lost / total)}`;
     const gw = cut.filter((r) => r.gw);
     els.side.innerHTML = `
       <h2 class="sp-side__title">${esc(name)} ↔ ${esc(cut.map((r) => A.shortName(A.byId.get(r.from))).join('·'))} 계약이 끊기면</h2>
-      ${headline(big, lost ? `금액이 알려진 ${esc(name)} 계약 ${fmtUsd(total)} 가운데 ${fmtUsd(lost)}` : '금액이 공개되지 않아 비중을 계산할 수 없어요',
+      ${headline(big, lost ? (only ? `금액이 알려진 ${esc(name)} 계약이 이것 하나뿐이라 비중은 따지지 않았어요` : `금액이 알려진 ${esc(name)} 계약 ${fmtUsd(total)} 가운데 ${fmtUsd(lost)}`) : '금액이 공개되지 않아 비중을 계산할 수 없어요',
         all && lost ? `회사가 밝힌 전체 약정 약 ${fmtUsd(all.usdB)}와 견주면 약 ${pct(lost / all.usdB)}` : '')}
       ${gw.length ? `<p class="sp-gw">계약에 적힌 전력: ${gw.map((r) => `${esc(A.shortName(A.byId.get(r.from)))} ${r.upTo ? '최대 ' : ''}${fmtGW(r.gw)}`).join(' · ')}</p>` : ''}
       ${hidden.length && lost ? `<p class="dm-more">${esc(hidden.map((r) => A.shortName(A.byId.get(r.from))).join('·'))} 계약은 금액이 비공개라 비중에 들어가지 않았어요.</p>` : ''}
