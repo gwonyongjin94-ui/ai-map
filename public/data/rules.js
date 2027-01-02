@@ -24,6 +24,10 @@
   const US_NY = { title: 'NY Overhauls Requirements for Frontier AI Developers (Davis Wright Tremaine, 2026-04-14)', url: 'https://www.dwt.com/blogs/artificial-intelligence-law-advisor/2026/04/ny-overhauls-frontier-ai-transparency-law' };
   const US_CO = { title: 'Colorado Enacts Law Replacing Landmark AI Act (Goodwin, 2026-06-10)', url: 'https://www.goodwinlaw.com/en/insights/publications/2026/06/alerts-technology-fs-colorado-enacts-law-repealing-replacing-landmark-ai-act' };
   const ECMA_LAW = { title: 'Congress Codifies AI Chip Export Controls (Eversheds Sutherland, 2026-12-28)', url: 'https://www.legal500.com/intelligence/global/government-public-sector/congress-codifies-ai-chip-export-controls-what-the-export-controls-modernization-act-of-2026-means-for-chip-exporters-data-centers-and-their-customers' };
+  const US_CO_OG = { title: 'Colorado AI Rules Take Effect January 14, 2027 (Ogletree, 2026-12-18)', url: 'https://ogletree.com/insights-resources/blog-posts/colorado-ai-rules-take-effect-january-14-2027-amid-ag-concerns/' };
+  const US_CO_RL = { title: 'Colorado AI Laws (Recording Law, 2026-12-29 검토)', url: 'https://www.recordinglaw.com/us-laws/ai-laws/colorado-ai-laws/' };
+  const ECMA_TEXT = { title: '법안 원문: Congressional Record H8119 (미국 의회 기록, 2026-12-21)', short: '의회 기록', url: 'https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm' };
+  const ECMA_HLC = { title: 'U.S. Congress passes the Export Controls Modernization Act of 2026 (Hogan Lovells Cadwalader, 2026-12-28)', url: 'https://www.hlc.com/en/publications/us-congress-passes-the-export-controls-modernization-act-of-2026' };
   const ECMA_PBS = { title: 'Trump says he won’t sign AI chips export control bill (PBS/AP, 2026-12-27)', url: 'https://www.pbs.org/newshour/politics/trump-says-he-wont-sign-ai-chips-export-control-bill-but-it-can-become-law-without-him' };
   const ECMA_ABC = { title: 'House unanimously passes chip export control package (ABC News, 2026-12-21)', url: 'https://abcnews.com/Politics/house-vote-senate-passed-chip-export-control-package/story?id=139093252' };
   const BIS_FENWICK = { title: 'BIS Announces New Export Controls on Remote Access, AI Chips (Fenwick, 2026-11-17)', url: 'https://www.fenwick.com/insights/publications/bis-announces-new-export-controls-remote-access-ai-chips' };
@@ -39,6 +43,9 @@
   const CN_REG = { title: 'AI Regulation in China (AI Regulations 등록부, 2026-12-24 검토)', url: 'https://artificialintelligenceregulations.com/jurisdictions/china.html' };
   const CN_ACTAI = { title: 'China AI regulation in 2026 (ActAI, 2026-10-30)', url: 'https://actaicompliance.com/guides/china-ai-regulation/' };
   const CN_DRAFT = { title: '人工智能法草案提请初次审议 (신화통신·중국 법무부 사이트, 2026-12-28)', short: '신화통신', url: 'https://legalinfo.moj.gov.cn/zhfxfzzx/fzzxyw/202612/t20261228_543518.html' };
+  const CN_WT = { title: '중국 AI 전담법 초안 81개 조항 첫 심의 돌입 (위키트리, 2026-12-28)', url: 'https://www.wikitree.co.kr/articles/1187099' };
+  const CN_SMM = { title: 'China Extends Suspension of Rare Earth Export Controls (상하이금속시장 SMM, 2026-11-09)', url: 'https://news.metal.com/newscontent/CNTOCBN4QTSC2L3BEOVBYILPAZVOOIHVV6INVPY-china-extends-suspension-of-rare-earth-export-controls-until-january-2027' };
+  const CN_HCJ = { title: 'China’s Rare Earth Controls After November 27 (Hechuanjie, 2026-12-04 갱신)', url: 'https://hechuanjie.com/chinas-rare-earth-controls-after-november-27/' };
   const CN_H200 = { title: 'China’s customs agents told Nvidia’s H200 chips are not permitted (Reuters, 2026-01-14)', url: 'https://finance.yahoo.com/news/chinas-customs-agents-told-nvidias-065002091.html' };
 
   const KR_REG = { title: 'AI Regulation in South Korea (AI Regulations 등록부, 2026-12-24 검토)', url: 'https://artificialintelligenceregulations.com/jurisdictions/south-korea.html' };
@@ -68,7 +75,7 @@
   const AE_REG = { title: 'AI Regulation in the UAE (AI Regulations 등록부, 2026-12-24 검토)', url: 'https://artificialintelligenceregulations.com/jurisdictions/united-arab-emirates.html' };
   const SA_REG = { title: 'AI Regulation in Saudi Arabia (AI Regulations 등록부, 2026-12-24 검토)', url: 'https://artificialintelligenceregulations.com/jurisdictions/saudi-arabia.html' };
 
-  window.AI_RULES_AS_OF = '2026년 12월 30일';
+  window.AI_RULES_AS_OF = '2026년 12월 31일';
 
   window.AI_RULE_FORMS = [
     { id: 'law', label: '포괄 AI법 시행 중', desc: 'AI 전체를 다루는 법이 있고 어기면 벌칙이 있어요' },
@@ -133,30 +140,34 @@
     },
     {
       id: 'US', name: '미국', form: 'rules', lat: 39.5, lng: -98.5, iso: ['840'], zoom: 3.5,
-      headline: '나라 전체에 적용되는 AI법은 없고 주마다 달라요. 대신 AI 칩 수출은 강하게 통제하고, 2027년 1월 1일에 더 세져요.',
+      headline: '나라 전체에 적용되는 AI법은 없고 주마다 달라요. 대신 AI 칩 수출은 강하게 통제하고, 새 법이 확정되면 2027년 1월 1일부터 더 세져요.',
       who: '주법은 그 주 이용자에게 서비스하는 회사, 칩 규제는 미국 기술이 들어간 칩을 파는 회사',
       fines: { short: '300만 달러', text: '뉴욕은 처음 100만 달러, 되풀이하면 300만 달러까지. 캘리포니아는 위반마다 최대 100만 달러. 연방 차원의 AI 벌금은 없다.', sources: [US_NY, US_CA] },
       items: [
         { status: 'force', from: '2026-01-01', name: '캘리포니아 프런티어 AI법 (SB 53)', text: '학습 연산량이 10의 26제곱을 넘고 매출이 5억 달러를 넘는 회사는 안전 계획을 공개하고 중대 사고를 15일 안에 알려야 한다. 사람 목숨이 급하면 24시간 안이다.', sources: [US_CA] },
         { status: 'force', from: '2026-08-02', name: '캘리포니아 AI 투명성법 (SB 942)', text: 'AI로 만든 콘텐츠를 알아볼 수 있게 해야 한다. 큰 플랫폼의 출처 표시 의무는 2027년 1월 1일부터다.', sources: [US_CA] },
         { status: 'soon', from: '2027-01-01', name: '뉴욕 프런티어 AI법 (RAISE)', text: '캘리포니아와 같은 규모의 회사가 대상이고, 중대 사고를 72시간 안에 금융감독청의 새 부서에 알려야 한다.', sources: [US_NY] },
-        { status: 'soon', from: '2027-01-01', name: '콜로라도 자동 결정법 (SB 26-189)', text: '채용, 대출, 의료, 주거를 AI로 결정하면 미리 알리고, 불리한 결정은 이유를 설명해야 한다. 소송 때문에 당분간 집행하지 않기로 했다.', sources: [US_CO, US_FED] },
-        { status: 'force', from: '2025-12-11', name: '주 AI법을 막으려는 행정명령 (14365호)', text: '법무부가 주의 AI법에 소송을 걸도록 했다. 이 명령만으로 주법이 없어지지는 않고, 이 이유로 무효가 된 주법은 10월까지 없었다. 의회도 주법을 막는 법을 통과시키지 않았다.', sources: [US_FED] },
+        { status: 'soon', from: '2027-01-01', name: '콜로라도 자동 결정법 (SB 26-189)', text: '채용, 대출, 의료, 주거를 AI로 결정하면 미리 알리고, 불리한 결정은 이유를 설명해야 한다. 주 법무장관은 기업이 준비할 시간을 주려고 처음 석 달은 단속하지 않겠다고 했다. 이 법을 두고 xAI와 연방 법무부가 낸 소송은 12월에 취하됐다.', sources: [US_CO, US_CO_OG, US_CO_RL] },
+        { status: 'force', from: '2025-12-11', name: '주 AI법을 막으려는 행정명령 (14365호)', text: '법무부가 주의 AI법에 소송을 걸도록 했다. 이 명령만으로 주법이 없어지지는 않고, 이 이유로 무효가 된 주법은 10월까지 없었다. 의회도 주법을 막는 법을 통과시키지 않았다. 법무부가 끼어든 콜로라도 소송도 12월 23일에 스스로 거둬들였다.', sources: [US_FED, US_CO_RL] },
         { status: 'guide', from: '2026-12-22', name: '기존 법으로 AI 피해를 단속하라는 지침', text: '백악관 태스크포스가 각 부처에 보낸 문서다. 기업에 새 의무를 만들지는 않는다. 최첨단 모델을 출시 전에 정부가 미리 써 보는 제도도 지금은 자율이다.', sources: [US_MEMO, US_FED] },
       ],
       chips: [
-        { status: 'soon', from: '2027-01-01', name: '수출통제 현대화법', text: '엔비디아 블랙웰급 이상은 중국 등에 아예 팔 수 없다. H200급은 건마다 허가를 받고, 중국행 물량은 미국 판매량의 절반을 넘을 수 없다. 이 기준은 18개월 동안 정부가 바꿀 수 없다. 대통령이 서명하지 않겠다고 해서 서명 없이 법이 된다.', companies: ['nvidia', 'amd'], supply: 'accel', sources: [ECMA_LAW, ECMA_PBS, ECMA_ABC] },
+        { status: 'soon', open: true, from: '2027-01-01', name: '수출통제 현대화법', text: '엔비디아 블랙웰급 이상은 중국 등에 아예 팔 수 없다. H200급은 건마다 허가를 받고, 중국행 물량은 미국 판매량의 절반을 넘을 수 없다. 이 기준은 18개월 동안 정부가 바꿀 수 없다. 대통령은 서명하지 않고 법이 되게 두겠다고 했다. 그러면 1월 1일에 법이 된다.', companies: ['nvidia', 'amd'], supply: 'accel', sources: [ECMA_TEXT, ECMA_LAW, ECMA_HLC, ECMA_PBS, ECMA_ABC] },
         { status: 'force', from: '2026-11-19', name: '동남아·브라질로 가는 AI 칩 허가제', text: '인도네시아, 말레이시아, 싱가포르, 태국, 브라질로 첨단 AI 칩을 보내려면 미국 허가가 필요하다. 미국에 본사가 있는 회사가 쓰면 매달 보고하는 조건으로 빠진다.', companies: ['nvidia', 'amd'], places: ['ID', 'MY', 'SG', 'TH', 'BR'], supply: 'accel', sources: [BIS_FENWICK, BIS_STB] },
         { status: 'force', from: '2026-11-19', name: '중국 기업에 AI 칩을 빌려주는 해외 데이터센터 허가제', text: '중국에 본사가 있는 회사에 H100 약 750개가 넘는 연산력을 빌려주는 데이터센터는 허가를 받아야 한다. 이미 빌려주고 있던 곳은 90일 안에 받아야 한다.', hq: ['CN'], supply: 'accel', sources: [BIS_STB, BIS_FENWICK] },
-        { status: 'force', from: '2025-12-31', name: '한국 기업의 중국 공장, 해마다 장비 허가', text: '삼성전자 시안 공장과 SK하이닉스 우시·다롄 공장은 필요한 장비를 해마다 미국에 허가받아야 한다. 유지 보수만 되고 증설은 안 된다. 2026년 허가는 12월 31일에 끝나는데 12월 30일까지 2027년 허가가 나오지 않았다고 업계가 전했다. 허가가 없으면 1월부터 장비를 보낼 때마다 따로 승인받아야 한다. 공장이 바로 멈추지는 않는다.', companies: ['samsung', 'sk-hynix'], sources: [KR_FABS, KR_FABS_KT, KR_FABS_CD, KR_FABS_ET] },
-        { status: 'soon', open: true, from: '2027-05-31', name: '동맹국 장비까지 묶는 규정', text: '네덜란드·일본 등이 미국과 같은 수준으로 막지 않으면, 그 나라 회사가 만든 핵심 장비에도 미국 규제를 적용한다. 대상에는 심자외선(DUV) 액침 노광장비가 들어간다. 외국 회사가 중국에 이미 지은 공장은 빠진다. 한 번에 한해 최대 90일 늦출 수 있다.', companies: ['asml'], supply: 'euv', sources: [ECMA_LAW] },
+        { status: 'force', from: '2025-12-31', name: '한국 기업의 중국 공장, 해마다 장비 허가', text: '삼성전자 시안 공장과 SK하이닉스 우시·다롄 공장은 필요한 장비를 해마다 미국에 허가받아야 한다. 유지 보수만 되고 증설은 안 된다. 2026년 허가는 12월 31일에 끝나는데 12월 30일까지 2027년 허가가 나오지 않았다고 업계가 전했다. 허가가 없으면 1월부터 장비를 보낼 때마다 따로 승인받아야 한다. 공장이 바로 멈추지는 않는다. 수출통제 현대화법은 외국 회사가 중국에 이미 지은 공장을 새 장비 규제에서 뺐다. 두 회사 공장도 여기에 들어갈 수 있지만, 해마다 받는 허가는 그대로 필요하다.', companies: ['samsung', 'sk-hynix'], sources: [KR_FABS, KR_FABS_KT, KR_FABS_CD, KR_FABS_ET, ECMA_TEXT] },
+        { status: 'soon', open: true, from: '2027-05-31', name: '동맹국 장비까지 묶는 규정', text: '네덜란드·일본 등이 미국과 같은 수준으로 막지 않으면, 그 나라 회사가 만든 핵심 장비에도 미국 규제를 적용한다. 대상에는 심자외선(DUV) 액침 노광장비가 들어간다. 외국 회사가 중국에 이미 지은 공장은 빠진다. 한 번에 한해 최대 90일 늦출 수 있다.', companies: ['asml'], supply: 'euv', sources: [ECMA_TEXT, ECMA_LAW] },
       ],
       next: [
-        { date: '2026-12-31', title: '삼성전자·SK하이닉스 중국 공장의 2026년 장비 허가 만료', chip: true, open: true, text: '12월 30일까지 2027년 허가가 나오지 않았다고 업계가 전했다.', sources: [KR_FABS, KR_FABS_KT] },
-        { date: '2027-01-01', title: '수출통제 현대화법 시행', chip: true, text: '뉴욕·콜로라도 AI법과 캘리포니아 플랫폼 의무도 같은 날 시작된다.', sources: [ECMA_PBS, ECMA_LAW, US_NY, US_CO] },
+        { date: '2026-12-31', title: '삼성전자·SK하이닉스 중국 공장의 2026년 장비 허가 만료', chip: true, open: true, text: '12월 30일까지 2027년 허가가 나오지 않았다고 업계가 전했다. 2026년 허가도 끝나기 하루 전에 나왔다.', sources: [KR_FABS, KR_FABS_KT] },
+        { date: '2027-01-01', title: '수출통제 현대화법이 서명 없이 법이 되는 날', chip: true, open: true, text: '대통령이 거부하지 않으면 이날 법이 된다.', sources: [ECMA_PBS, ECMA_HLC] },
+        { date: '2027-01-01', title: '뉴욕·콜로라도 AI법, 캘리포니아 플랫폼 의무 시작', sources: [US_NY, US_CO, US_CA] },
+        { date: '2027-01-14', title: '콜로라도 자동 결정법의 세부 규칙 시행', sources: [US_CO_OG, US_CO_RL] },
         { date: '2027-02-17', title: '중국 기업에 AI 칩을 빌려주던 해외 데이터센터의 허가 기한', chip: true, sources: [BIS_STB, CHIP_TRACKER] },
-        { date: '2027-03-02', title: '중국의 클라우드 AI 칩 이용을 막는 규칙이 나와야 하는 기한', chip: true, text: '새 법이 정한 60일을 센 날짜다.', sources: [ECMA_LAW, CHIP_TRACKER] },
-        { date: '2027-05-31', title: '동맹국 장비까지 미국 규제를 넓힐지 정하는 기한', chip: true, open: true, text: '새 법이 정한 150일을 센 날짜다.', sources: [ECMA_LAW, CHIP_TRACKER] },
+        { date: '2027-03-02', title: '중국의 클라우드 AI 칩 이용을 막는 규칙이 나와야 하는 기한', chip: true, text: '새 법이 정한 60일을 1월 1일부터 센 날짜다.', sources: [ECMA_TEXT, ECMA_LAW, CHIP_TRACKER] },
+        { date: '2027-04-01', title: '중국행을 막을 핵심 반도체 장비와 대상 공장을 정하는 기한', chip: true, text: '새 법이 정한 90일을 1월 1일부터 센 날짜다.', sources: [ECMA_TEXT, ECMA_HLC] },
+        { date: '2027-04-01', title: '콜로라도 자동 결정법 단속 유예 종료', text: '주 법무장관이 단속하지 않겠다고 한 석 달을 센 날짜다.', sources: [US_CO_OG] },
+        { date: '2027-05-31', title: '동맹국 장비까지 미국 규제를 넓힐지 정하는 기한', chip: true, open: true, text: '새 법이 정한 150일을 1월 1일부터 센 날짜다.', sources: [ECMA_TEXT, ECMA_LAW, CHIP_TRACKER] },
       ],
       note: '주법은 AI 모델 회사에 영향이 큰 세 주만 적었어요.',
     },
@@ -170,16 +181,17 @@
         { status: 'force', from: '2025-09-01', name: 'AI 생성물 표시', text: '눈에 보이는 표시와 파일 속에 숨긴 표시를 모두 넣어야 한다. 2026년 9월에는 표시를 빼먹은 서비스를 내리게 했다.', sources: [CN_REG, CN_ACTAI] },
         { status: 'force', from: '2026-01-01', name: '사이버보안법 개정', text: 'AI 조항을 새로 넣고 벌금을 올렸다.', sources: [CN_BRIEF] },
         { status: 'force', from: '2026-07-15', name: '사람처럼 대화하는 AI 규칙', text: '미성년자에게 가상 연인이나 가상 가족 서비스를 할 수 없다. 두 시간 이어서 쓰면 알려 주고, 의존하게 만드는 설계를 하면 안 된다.', sources: [CN_BRIEF] },
-        { status: 'bill', from: '2026-12-28', name: '인공지능법 초안', text: '전국인민대표대회 상무위원회가 첫 심의를 시작했다. 6장 81조이고, 위험에 따라 등급을 나눠 관리하며 ‘핵심 AI’에 특별 규정을 둔다. 전문은 보도에 나오지 않았다.', sources: [CN_DRAFT, CN_REG] },
+        { status: 'bill', from: '2026-12-28', name: '인공지능법 초안', text: '전국인민대표대회 상무위원회가 12월 28일부터 31일까지 첫 심의를 한다. 6장 81조이고, 위험에 따라 등급을 나눠 관리하며 ‘핵심 AI’에 특별 규정을 둔다. 보통은 회의가 끝난 뒤 전문을 공개해 30일 이상 의견을 받고, 세 번 심의한 뒤 표결한다. 전문과 통과 날짜는 아직 나오지 않았다.', sources: [CN_DRAFT, CN_WT, CN_REG] },
       ],
       chips: [
         { status: 'report', from: '2026-01', name: '엔비디아 H200 수입 막기', text: '세관이 H200은 들여올 수 없다고 통보했다고 로이터가 익명 소식통을 인용해 보도했다. 중국 정부가 공식 발표한 규칙은 아니다.', companies: ['nvidia'], supply: 'accel', sources: [CN_H200] },
-        { status: 'paused', from: '2027-01-10', name: '희토류 추가 수출 규제', text: '2025년 10월에 발표하고 멈춰 둔 규제다. 유예가 1월 10일에 끝난다.', supply: 'rare', sources: [CHIP_TRACKER] },
-        { status: 'paused', from: '2027-01-27', name: '갈륨·게르마늄·안티모니의 미국 수출 금지', text: '유예가 1월 27일에 끝난다. 연장하지 않으면 다시 막힌다.', supply: 'gallium', sources: [CHIP_TRACKER] },
+        { status: 'paused', from: '2027-01-10', name: '희토류 추가 수출 규제', text: '2025년 10월에 발표하고 멈춰 둔 규제다. 유예가 1월 10일에 끝나는데, 더 늘린다는 발표는 12월 30일까지 찾지 못했다. 2025년 4월에 시작한 희토류 7종 허가제는 유예와 상관없이 계속된다.', supply: 'rare', sources: [CN_SMM, CN_HCJ, CHIP_TRACKER] },
+        { status: 'paused', from: '2027-01-27', name: '갈륨·게르마늄·안티모니의 미국 수출 금지', text: '유예가 1월 27일에 끝난다. 연장하지 않으면 다시 막힌다. 미국 군에 파는 것은 유예 중에도 금지다.', supply: 'gallium', sources: [CN_HCJ, CHIP_TRACKER] },
       ],
       next: [
-        { date: '2027-01-10', title: '희토류 추가 규제 유예 종료', chip: true, open: true, sources: [CHIP_TRACKER] },
-        { date: '2027-01-27', title: '갈륨·게르마늄 미국 수출 금지 유예 종료', chip: true, open: true, sources: [CHIP_TRACKER] },
+        { date: '2026-12-31', title: '인공지능법 초안 첫 심의가 끝나는 날', open: true, text: '보통은 회의가 끝난 뒤 초안 전문을 공개하고 의견을 받는다.', sources: [CN_WT, CN_DRAFT] },
+        { date: '2027-01-10', title: '희토류 추가 규제 유예 종료', chip: true, open: true, sources: [CN_SMM, CN_HCJ] },
+        { date: '2027-01-27', title: '갈륨·게르마늄 미국 수출 금지 유예 종료', chip: true, open: true, sources: [CN_HCJ, CHIP_TRACKER] },
       ],
       note: '홍콩은 법 체계가 달라서 여기에 넣지 않았어요.',
     },
